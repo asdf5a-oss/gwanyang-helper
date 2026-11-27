@@ -60,12 +60,12 @@ function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () => void
         }
       >
         <div className="space-y-3 text-sm text-slate-600">
-          <div className="flex items-center gap-3 rounded-2xl bg-sky-50 px-4 py-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sky-600">
+          <div className="flex items-center gap-3 rounded-2xl bg-mint-100 px-4 py-3.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-forest-500">
               <IconShield />
             </span>
             <div>
-              <p className="font-bold text-navy-900">{roleLabel(role)} 권한</p>
+              <p className="font-bold text-forest-900">{roleLabel(role)} 권한</p>
               <p className="text-xs text-slate-500">
                 {role === 'teacher'
                   ? '수행평가 관리 · 학생회 · 분실물 · 건의함 답변'
@@ -136,7 +136,7 @@ function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () => void
           />
         </Field>
         {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
-        <div className="flex items-start gap-2 rounded-2xl bg-navy-50 px-3.5 py-3 text-[11px] leading-relaxed text-navy-700">
+        <div className="flex items-start gap-2 rounded-2xl bg-forest-50 px-3.5 py-3 text-[11px] leading-relaxed text-forest-700">
           <IconInfo width={16} height={16} className="mt-0.5 shrink-0" />
           {dataMode === 'demo' ? (
             <p>
@@ -162,8 +162,8 @@ function AdminTrigger({ onClick, className }: { onClick: () => void; className?:
       className={classNames(
         'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition',
         role
-          ? 'bg-sky-100 text-sky-800 hover:bg-sky-200'
-          : 'bg-white text-navy-700 ring-1 ring-navy-100 hover:bg-navy-50',
+          ? 'bg-mint-200 text-forest-700 hover:bg-forest-100'
+          : 'bg-white text-forest-700 ring-1 ring-forest-100 hover:bg-forest-50',
         className,
       )}
     >
@@ -188,24 +188,29 @@ export function Layout({
   return (
     <div className="min-h-dvh">
       {/* ---------- 데스크톱 사이드바 ---------- */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col bg-navy-900 text-white lg:flex">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-sky-500/25 to-transparent" />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col bg-forest-700 text-white lg:flex">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-forest-500/50 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ginkgo-500 via-ginkgo-300 to-transparent" />
         <div className="relative px-6 pb-5 pt-7">
           <div className="flex items-center gap-3">
-            <img
-              src="/icons/icon-192.png"
-              alt=""
-              className="h-11 w-11 rounded-2xl ring-1 ring-white/15"
-            />
-            <div>
-              <p className="text-[11px] font-medium tracking-wide text-sky-200">GWANYANG MIDDLE SCHOOL</p>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF3] p-1.5 shadow-lg shadow-black/25 ring-1 ring-ginkgo-300/50">
+              <img
+                src="/icons/kwanyang-emblem.png"
+                alt="관양중학교 교표"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="whitespace-nowrap text-[9.5px] font-semibold tracking-[0.08em] text-ginkgo-200">
+                GWANYANG MIDDLE SCHOOL
+              </p>
               <p className="text-[15px] font-bold leading-tight">관양중학교</p>
             </div>
           </div>
           <h1 className="mt-5 text-lg font-bold leading-snug">
             스마트 학교생활 도우미
           </h1>
-          <p className="mt-1 text-[12px] text-slate-300">
+          <p className="mt-1 text-[12px] text-mint-200/85">
             수행평가 · 학생회 · 분실물 · 건의함
           </p>
         </div>
@@ -222,12 +227,12 @@ export function Layout({
                   'flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition',
                   active
                     ? 'bg-white/12 text-white shadow-inner ring-1 ring-white/10'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white',
+                    : 'text-mint-100/80 hover:bg-white/10 hover:text-white',
                 )}
               >
-                <Icon width={19} height={19} className={active ? 'text-sky-300' : ''} />
+                <Icon width={19} height={19} className={active ? 'text-ginkgo-300' : ''} />
                 {item.label}
-                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-sky-400" />}
+                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-ginkgo-400" />}
               </button>
             )
           })}
@@ -236,12 +241,12 @@ export function Layout({
         <div className="relative space-y-3 px-4 pb-6 pt-4">
           <div className="rounded-2xl bg-white/5 p-3.5 ring-1 ring-white/10">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-300">데이터 저장</span>
-              <Badge tone={dataMode === 'supabase' ? 'green' : 'sky'}>
+              <span className="text-[11px] font-semibold text-mint-100/85">데이터 저장</span>
+              <Badge tone={dataMode === 'supabase' ? 'green' : 'gold'}>
                 {dataMode === 'supabase' ? 'Supabase 연결' : '데모 모드'}
               </Badge>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-mint-200/70">
               {dataMode === 'supabase'
                 ? '실제 데이터가 Supabase에 저장됩니다.'
                 : '이 기기 브라우저에 저장됩니다. .env에 Supabase를 연결하면 실제 DB로 전환됩니다.'}
@@ -251,7 +256,7 @@ export function Layout({
             onClick={() => setAdminOpen(true)}
             className={classNames(
               'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-semibold transition',
-              role ? 'bg-sky-500 text-white hover:bg-sky-400' : 'bg-white/10 text-white hover:bg-white/15',
+              role ? 'bg-forest-500 text-white hover:bg-forest-400' : 'bg-white/10 text-white hover:bg-white/15',
             )}
           >
             <IconShield width={16} height={16} />
@@ -261,12 +266,14 @@ export function Layout({
       </aside>
 
       {/* ---------- 모바일 상단 헤더 ---------- */}
-      <header className="sticky top-0 z-40 border-b border-navy-100/60 bg-white/85 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-forest-100/60 bg-white/85 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 px-4">
-          <img src="/icons/icon-192.png" alt="" className="h-8 w-8 rounded-lg" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFFDF3] p-1 shadow-sm ring-1 ring-forest-200/80">
+            <img src="/icons/kwanyang-emblem.png" alt="관양중학교 교표" className="h-full w-full object-contain" />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-bold leading-tight text-navy-900">관양중 도우미</p>
-            <p className="truncate text-[10px] text-slate-500">수행평가 · 학생회 · 분실물 · 건의함</p>
+            <p className="truncate text-[14px] font-bold leading-tight text-forest-900">관양중 도우미</p>
+            <p className="truncate text-[10px] text-forest-600/80">관양중학교 · 수행평가 · 학생회 · 분실물</p>
           </div>
           <AdminTrigger onClick={() => setAdminOpen(true)} />
         </div>
@@ -295,7 +302,7 @@ export function Layout({
                 <span
                   className={classNames(
                     'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
-                    active ? 'bg-sky-50 text-navy-800' : 'text-slate-400',
+                    active ? 'bg-mint-100 text-forest-800' : 'text-slate-400',
                   )}
                 >
                   <Icon width={20} height={20} strokeWidth={active ? 2.1 : 1.8} />
@@ -303,7 +310,7 @@ export function Layout({
                 <span
                   className={classNames(
                     'text-[10.5px] font-semibold',
-                    active ? 'text-navy-800' : 'text-slate-400',
+                    active ? 'text-forest-800' : 'text-slate-400',
                   )}
                 >
                   {item.label}

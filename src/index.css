@@ -9,18 +9,18 @@
   }
 
   body {
-    @apply bg-[#F4F8FD] font-sans text-navy-900 antialiased;
+    @apply bg-[#F6FBF8] font-sans text-forest-900 antialiased;
     word-break: keep-all;
     overflow-wrap: break-word;
     background-image:
-      radial-gradient(closest-side at 88% -10%, rgba(34, 166, 236, 0.16), transparent 70%),
-      radial-gradient(closest-side at 0% 0%, rgba(16, 47, 88, 0.08), transparent 60%);
+      radial-gradient(closest-side at 88% -10%, rgba(27, 122, 87, 0.12), transparent 70%),
+      radial-gradient(closest-side at 0% 0%, rgba(212, 160, 23, 0.1), transparent 60%);
     background-repeat: no-repeat;
     min-height: 100dvh;
   }
 
   ::selection {
-    @apply bg-sky-200 text-navy-900;
+    @apply bg-mint-300 text-forest-900;
   }
 }
 

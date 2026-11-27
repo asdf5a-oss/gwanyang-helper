@@ -35,7 +35,7 @@ Supabase를 연결하지 않아도 **관양중학교 예시 데이터로 바로 
 
 ### 공통
 - PWA: `manifest.json`, 아이콘, `apple-touch-icon`, 서비스워커(오프라인 앱 셸)
-- 밝은 학교 느낌의 네이비 · 스카이블루 · 화이트 테마, Pretendard 웹폰트
+- 관양중학교 공식 교표(방패·은행잎) 로고와 **포레스트 그린 + 은행잎 골드** 대표색 테마, Pretendard 웹폰트
 - Supabase 미연결 시 `localStorage` 데모 모드로 자동 동작
 
 ---

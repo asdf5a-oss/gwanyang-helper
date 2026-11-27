@@ -51,10 +51,10 @@ function DdayBadge({ endDate }: { endDate: string }) {
     info.tone === 'urgent'
       ? 'bg-rose-600 text-white'
       : info.tone === 'soon'
-        ? 'bg-amber-400 text-navy-900'
+        ? 'bg-ginkgo-400 text-forest-900'
         : info.tone === 'closed'
           ? 'bg-slate-200 text-slate-500'
-          : 'bg-sky-100 text-sky-700'
+          : 'bg-mint-200 text-forest-600'
   return (
     <span className={classNames('rounded-full px-2.5 py-1 text-[11px] font-bold leading-none', tone)}>
       {info.label}
@@ -78,7 +78,7 @@ function AttachmentChip({ attachment }: { attachment: Attachment }) {
       rel="noreferrer"
       download={isLink ? undefined : attachment.name}
       title={isLink ? attachment.url : `${attachment.name} ${fileSummary(attachment)}`}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-medium text-navy-700 ring-1 ring-slate-200/80 transition hover:bg-sky-50 hover:text-sky-800 hover:ring-sky-200"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-medium text-forest-700 ring-1 ring-slate-200/80 transition hover:bg-forest-50 hover:text-forest-700 hover:ring-forest-200"
     >
       {content}
     </a>
@@ -102,19 +102,19 @@ function AssessmentCard({
   return (
     <article
       className={classNames(
-        'group rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-sky-200',
+        'group rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-forest-200',
         closed && 'opacity-[0.72]',
       )}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone="navy">{item.grade}학년</Badge>
-        <Badge tone="sky">{item.subject}</Badge>
+        <Badge tone="brand">{item.grade}학년</Badge>
+        <Badge tone="mint">{item.subject}</Badge>
         <span className="ml-auto flex items-center gap-1.5">
           <DdayBadge endDate={item.endDate} />
         </span>
       </div>
 
-      <h3 className="mt-2.5 text-[15px] font-bold leading-snug text-navy-900">{item.title}</h3>
+      <h3 className="mt-2.5 text-[15px] font-bold leading-snug text-forest-900">{item.title}</h3>
 
       <p
         className={classNames(
@@ -127,7 +127,7 @@ function AssessmentCard({
       {item.content.length > 110 && (
         <button
           onClick={() => setOpen((prev) => !prev)}
-          className="mt-1 text-[11.5px] font-semibold text-sky-700 hover:underline"
+          className="mt-1 text-[11.5px] font-semibold text-forest-600 hover:underline"
         >
           {open ? '접기' : '자세히 보기'}
         </button>
@@ -387,12 +387,12 @@ function AssessmentFormModal({
               {form.attachments.map((attachment, index) => (
                 <li
                   key={`${attachment.name}-${index}`}
-                  className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px] text-navy-800"
+                  className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px] text-forest-800"
                 >
                   {attachment.kind === 'link' ? (
-                    <IconLink width={14} height={14} className="shrink-0 text-sky-600" />
+                    <IconLink width={14} height={14} className="shrink-0 text-forest-500" />
                   ) : (
-                    <IconPaperclip width={14} height={14} className="shrink-0 text-sky-600" />
+                    <IconPaperclip width={14} height={14} className="shrink-0 text-forest-500" />
                   )}
                   <span className="min-w-0 flex-1 truncate">{attachment.name}</span>
                   <span className="text-[10px] text-slate-400">{fileSummary(attachment)}</span>
@@ -433,7 +433,7 @@ function AssessmentFormModal({
             <div className="mt-2 flex items-center gap-2">
               <label
                 className={classNames(
-                  'inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-navy-700 ring-1 ring-slate-200 transition hover:bg-navy-50',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50',
                   uploading && 'pointer-events-none opacity-60',
                 )}
               >
@@ -542,15 +542,15 @@ export default function AssessmentsPage() {
   return (
     <div className="space-y-4">
       {/* 히어로 */}
-      <section className="relative overflow-hidden rounded-3xl bg-navy-900 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-sky-500/30 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-sky-400/15 blur-2xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-forest-300/15 blur-3xl" />
         <div className="relative">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-wide text-sky-200">{todayLabel()}</p>
+              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">{todayLabel()}</p>
               <h1 className="mt-1 text-xl font-bold">수행평가 일정</h1>
-              <p className="mt-1 text-[12.5px] text-slate-300">
+              <p className="mt-1 text-[12.5px] text-mint-200/90">
                 놓치지 말아야 할 평가와 참고자료를 모았어요.
               </p>
             </div>
@@ -564,28 +564,28 @@ export default function AssessmentsPage() {
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-sky-100">이번 주 마감</p>
+              <p className="text-[10.5px] text-mint-200">이번 주 마감</p>
               <p className="mt-0.5 text-lg font-bold">
                 {thisWeek}
-                <span className="ml-0.5 text-[11px] font-medium text-slate-300">건</span>
+                <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
               </p>
             </div>
             <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-sky-100">진행 중</p>
+              <p className="text-[10.5px] text-mint-200">진행 중</p>
               <p className="mt-0.5 text-lg font-bold">
                 {upcoming.length}
-                <span className="ml-0.5 text-[11px] font-medium text-slate-300">건</span>
+                <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
               </p>
             </div>
             <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-sky-100">다음 마감</p>
+              <p className="text-[10.5px] text-mint-200">다음 마감</p>
               <p className="mt-0.5 truncate text-sm font-bold">
                 {next ? ddayInfo(next.endDate).label : '—'}
               </p>
             </div>
           </div>
           {next && (
-            <p className="mt-2.5 truncate text-[11.5px] text-slate-300">
+            <p className="mt-2.5 truncate text-[11.5px] text-mint-200/85">
               다음: <span className="font-semibold text-white">{next.title}</span> ·{' '}
               {next.grade}학년 {next.subject}
             </p>
@@ -630,7 +630,7 @@ export default function AssessmentsPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="제목·내용·과목으로 검색"
-            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-9 text-[13px] text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-9 text-[13px] text-forest-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-200"
           />
           {query && (
             <button
@@ -707,7 +707,7 @@ export default function AssessmentsPage() {
             <div className="pt-2">
               <button
                 onClick={() => setShowClosed((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-xl px-1 py-2 text-[12.5px] font-semibold text-slate-500 hover:text-navy-800"
+                className="flex w-full items-center justify-between rounded-xl px-1 py-2 text-[12.5px] font-semibold text-slate-500 hover:text-forest-800"
               >
                 <span>지난 수행평가 {closed.length}건</span>
                 <span className="text-[11px]">{showClosed ? '접기' : '펼치기'}</span>

@@ -38,9 +38,9 @@ import {
   TextInput,
 } from '../components/ui'
 
-const categoryTone: Record<SuggestionCategory, 'sky' | 'amber' | 'purple' | 'gray'> = {
-  급식: 'amber',
-  시설: 'sky',
+const categoryTone: Record<SuggestionCategory, 'mint' | 'gold' | 'purple' | 'gray'> = {
+  급식: 'gold',
+  시설: 'mint',
   학교생활: 'purple',
   기타: 'gray',
 }
@@ -126,7 +126,7 @@ function SuggestionCard({
         <span className="ml-auto text-[11px] text-slate-400">{timeAgo(item.createdAt)}</span>
       </div>
 
-      <h3 className="mt-2 text-[14.5px] font-bold leading-snug text-navy-900">{item.title}</h3>
+      <h3 className="mt-2 text-[14.5px] font-bold leading-snug text-forest-900">{item.title}</h3>
 
       {hidden ? (
         <div className="mt-2 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 text-[12px] text-slate-500">
@@ -145,15 +145,15 @@ function SuggestionCard({
       </div>
 
       {item.answer && !hidden && (
-        <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 px-3.5 py-3">
-          <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-sky-800">
+        <div className="mt-3 rounded-xl border border-mint-200 bg-mint-100/70 px-3.5 py-3">
+          <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-forest-700">
             <IconShield width={13} height={13} />
             학생회 · 선생님 답변
             {item.answeredAt && (
-              <span className="font-medium text-sky-600/80">{formatDate(item.answeredAt.slice(0, 10))}</span>
+              <span className="font-medium text-forest-500/80">{formatDate(item.answeredAt.slice(0, 10))}</span>
             )}
           </p>
-          <p className="mt-1.5 whitespace-pre-line text-[12.5px] leading-relaxed text-navy-800">
+          <p className="mt-1.5 whitespace-pre-line text-[12.5px] leading-relaxed text-forest-800">
             {item.answer}
           </p>
         </div>
@@ -170,7 +170,7 @@ function SuggestionCard({
                 className={classNames(
                   'rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition',
                   item.status === status
-                    ? 'bg-navy-800 text-white'
+                    ? 'bg-forest-700 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
                 )}
               >
@@ -335,8 +335,8 @@ function SuggestionFormModal({
               className={classNames(
                 'rounded-lg border px-3 py-2 text-[12.5px] font-semibold transition',
                 !form.anonymous
-                  ? 'border-sky-400 bg-sky-50 text-navy-900'
-                  : 'border-slate-200 text-slate-500 hover:border-sky-200',
+                  ? 'border-forest-400 bg-mint-100 text-forest-900'
+                  : 'border-slate-200 text-slate-500 hover:border-forest-200',
               )}
             >
               학년 · 닉네임
@@ -346,8 +346,8 @@ function SuggestionFormModal({
               className={classNames(
                 'rounded-lg border px-3 py-2 text-[12.5px] font-semibold transition',
                 form.anonymous
-                  ? 'border-sky-400 bg-sky-50 text-navy-900'
-                  : 'border-slate-200 text-slate-500 hover:border-sky-200',
+                  ? 'border-forest-400 bg-mint-100 text-forest-900'
+                  : 'border-slate-200 text-slate-500 hover:border-forest-200',
               )}
             >
               익명으로
@@ -379,9 +379,9 @@ function SuggestionFormModal({
             type="checkbox"
             checked={form.secret}
             onChange={(event) => patch('secret', event.target.checked)}
-            className="h-4 w-4 accent-sky-600"
+            className="h-4 w-4 accent-forest-500"
           />
-          <span className="text-[12.5px] text-navy-800">
+          <span className="text-[12.5px] text-forest-800">
             비밀글로 작성 <span className="text-[11px] text-slate-500">(내용은 학생회·선생님만 확인)</span>
           </span>
         </label>
@@ -433,14 +433,14 @@ export default function SuggestionsPage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-navy-900 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-sky-500/30 blur-2xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
         <div className="relative">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-wide text-sky-200">학생 참여</p>
+              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">학생 참여</p>
               <h1 className="mt-1 text-xl font-bold">건의함</h1>
-              <p className="mt-1 text-[12.5px] text-slate-300">
+              <p className="mt-1 text-[12.5px] text-mint-200/90">
                 익명으로도, 비밀글로도 편하게 의견을 남겨 주세요.
               </p>
             </div>
@@ -456,10 +456,10 @@ export default function SuggestionsPage() {
               { label: '반영 완료', value: counts.done },
             ].map((stat) => (
               <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-sky-100">{stat.label}</p>
+                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
                 <p className="mt-0.5 text-lg font-bold">
                   {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-slate-300">건</span>
+                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
                 </p>
               </div>
             ))}
@@ -528,7 +528,7 @@ export default function SuggestionsPage() {
       )}
 
       <div className="flex items-start gap-2 rounded-xl bg-white px-3.5 py-3 text-[11px] leading-relaxed text-slate-500 ring-1 ring-slate-100">
-        <IconCheck width={14} height={14} className="mt-0.5 shrink-0 text-emerald-500" />
+        <IconCheck width={14} height={14} className="mt-0.5 shrink-0 text-forest-400" />
         <p>
           건의는 학생회와 담당 선생님이 확인합니다. 개인정보가 담긴 글은 <b>비밀글</b>로 남겨 주세요.
         </p>

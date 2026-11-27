@@ -53,18 +53,18 @@ function LostFoundCard({
   return (
     <article
       className={classNames(
-        'flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-100 transition hover:ring-sky-200',
+        'flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-100 transition hover:ring-forest-200',
         item.resolved && 'opacity-80',
       )}
     >
       <div className="flex flex-1 flex-col p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge tone={isLost ? 'amber' : 'purple'}>{item.kind}</Badge>
+          <Badge tone={isLost ? 'gold' : 'purple'}>{item.kind}</Badge>
           {item.resolved && <Badge tone="green">해결완료</Badge>}
           <span className="ml-auto text-[10.5px] text-slate-400">{timeAgo(item.createdAt)}</span>
         </div>
 
-        <h3 className="mt-2 text-[14.5px] font-bold leading-snug text-navy-900">{item.itemName}</h3>
+        <h3 className="mt-2 text-[14.5px] font-bold leading-snug text-forest-900">{item.itemName}</h3>
 
         {item.photoUrl && (
           <img
@@ -90,12 +90,12 @@ function LostFoundCard({
           </p>
           {item.contact && (
             <p className="truncate">
-              <span className="font-semibold text-navy-700">연락</span> · {item.contact}
+              <span className="font-semibold text-forest-700">연락</span> · {item.contact}
             </p>
           )}
           {item.storage && (
             <p className="truncate">
-              <span className="font-semibold text-navy-700">보관</span> · {item.storage}
+              <span className="font-semibold text-forest-700">보관</span> · {item.storage}
             </p>
           )}
         </div>
@@ -107,7 +107,7 @@ function LostFoundCard({
                 해결 완료 취소
               </Button>
             ) : (
-              <span className="flex-1 text-center text-[11.5px] font-semibold text-emerald-600">
+              <span className="flex-1 text-center text-[11.5px] font-semibold text-forest-500">
                 해결된 물건입니다
               </span>
             )
@@ -259,11 +259,11 @@ function LostFoundFormModal({
                 className={classNames(
                   'rounded-xl border px-3 py-2.5 text-left transition',
                   form.kind === kind
-                    ? 'border-sky-400 bg-sky-50 ring-2 ring-sky-100'
-                    : 'border-slate-200 bg-white hover:border-sky-200',
+                    ? 'border-forest-400 bg-mint-100 ring-2 ring-mint-200'
+                    : 'border-slate-200 bg-white hover:border-forest-200',
                 )}
               >
-                <span className="block text-[13px] font-bold text-navy-900">{kind}</span>
+                <span className="block text-[13px] font-bold text-forest-900">{kind}</span>
                 <span className="mt-0.5 block text-[10.5px] text-slate-500">
                   {kind === '찾아요' ? '잃어버린 물건을 찾습니다' : '주운 물건을 알립니다'}
                 </span>
@@ -306,14 +306,14 @@ function LostFoundFormModal({
               <img src={preview} alt="첨부 미리보기" className="h-40 w-full object-cover" />
               <button
                 onClick={() => pickFile(null)}
-                className="absolute right-2 top-2 rounded-full bg-navy-900/70 p-1.5 text-white"
+                className="absolute right-2 top-2 rounded-full bg-forest-900/70 p-1.5 text-white"
                 aria-label="사진 삭제"
               >
                 <IconX width={14} height={14} />
               </button>
             </div>
           ) : (
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 py-6 text-slate-400 transition hover:border-sky-300 hover:bg-sky-50">
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 py-6 text-slate-400 transition hover:border-forest-300 hover:bg-forest-50">
               <IconImage width={22} height={22} />
               <span className="text-[11.5px] font-semibold">사진 선택 (선택)</span>
               <input
@@ -437,14 +437,14 @@ export default function LostFoundPage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-navy-900 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-sky-500/30 blur-2xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
         <div className="relative">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-wide text-sky-200">분실물 센터</p>
+              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">분실물 센터</p>
               <h1 className="mt-1 text-xl font-bold">분실물 찾기</h1>
-              <p className="mt-1 text-[12.5px] text-slate-300">
+              <p className="mt-1 text-[12.5px] text-mint-200/90">
                 잃어버린 물건과 주운 물건을 한눈에 확인하세요.
               </p>
             </div>
@@ -460,10 +460,10 @@ export default function LostFoundPage() {
               { label: '해결완료', value: counts.resolved },
             ].map((stat) => (
               <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-sky-100">{stat.label}</p>
+                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
                 <p className="mt-0.5 text-lg font-bold">
                   {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-slate-300">건</span>
+                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
                 </p>
               </div>
             ))}
@@ -489,7 +489,7 @@ export default function LostFoundPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="물건 이름·장소로 검색"
-            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-3 text-[13px] text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-3 text-[13px] text-forest-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-200"
           />
         </div>
       </section>
@@ -534,7 +534,7 @@ export default function LostFoundPage() {
         </div>
       )}
 
-      <p className="rounded-xl bg-sky-50/70 px-3.5 py-3 text-[11px] leading-relaxed text-navy-700">
+      <p className="rounded-xl bg-mint-100/70 px-3.5 py-3 text-[11px] leading-relaxed text-forest-700">
         습득한 물건은 <b>교무실</b> 또는 <b>학생회실</b>에 맡겨 주세요. 사진과 특징을 자세히 적으면
         주인을 찾기 쉬워요.
       </p>

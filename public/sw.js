@@ -1,5 +1,5 @@
 /* 관양중학교 스마트 학교생활 도우미 - 가벼운 앱 셸 캐시 서비스워커 */
-const CACHE = 'gwanyang-helper-v1'
+const CACHE = 'gwanyang-helper-v2'
 const SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {

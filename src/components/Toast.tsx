@@ -37,8 +37,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={item.id}
             className={classNames(
               'flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-lg',
-              item.tone === 'success' && 'bg-navy-800',
-              item.tone === 'info' && 'bg-sky-600',
+              item.tone === 'success' && 'bg-forest-700',
+              item.tone === 'info' && 'bg-forest-500',
               item.tone === 'error' && 'bg-rose-600',
             )}
           >
