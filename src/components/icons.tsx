@@ -190,3 +190,12 @@ export const IconHome = (p: IconProps) => (
     <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z" />
   </svg>
 )
+
+export const IconMeal = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M3.5 12.5h17a8.5 8.5 0 0 1-8.5 8 8.5 8.5 0 0 1-8.5-8Z" />
+    <path d="M2.5 12.5h19" />
+    <path d="M9 9c0-1.4 1-1.9 1-3.2M13 9c0-1.4 1-1.9 1-3.2" />
+    <path d="M7.5 20.5h9" />
+  </svg>
+)

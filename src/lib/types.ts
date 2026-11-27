@@ -97,3 +97,64 @@ export interface Suggestion {
 }
 
 export type Role = 'teacher' | 'council'
+
+/* ------------------------------------------------------------------ */
+/* 급식 · 투표                                                         */
+/* ------------------------------------------------------------------ */
+
+export type MealRating = '최고예요' | '괜찮아요' | '아쉬워요'
+
+export const MEAL_RATINGS: MealRating[] = ['최고예요', '괜찮아요', '아쉬워요']
+
+export const MEAL_RATING_META: Record<
+  MealRating,
+  { emoji: string; hint: string; bar: string; active: string }
+> = {
+  최고예요: {
+    emoji: '👍',
+    hint: '또 먹고 싶어요',
+    bar: 'bg-forest-500',
+    active: 'border-forest-500 bg-mint-100 text-forest-900',
+  },
+  괜찮아요: {
+    emoji: '😊',
+    hint: '무난했어요',
+    bar: 'bg-ginkgo-400',
+    active: 'border-ginkgo-400 bg-ginkgo-50 text-forest-900',
+  },
+  아쉬워요: {
+    emoji: '😅',
+    hint: '다음엔 달라요',
+    bar: 'bg-slate-400',
+    active: 'border-slate-400 bg-slate-50 text-forest-900',
+  },
+}
+
+export interface MealVote {
+  id: string
+  mealDate: string
+  rating: MealRating
+  voterId: string
+  createdAt: string
+}
+
+export type MealRequestStatus = '검토중' | '영양사님 전달' | '식단 반영'
+
+export const MEAL_REQUEST_STATUSES: MealRequestStatus[] = ['검토중', '영양사님 전달', '식단 반영']
+
+export interface MealRequest {
+  id: string
+  menu: string
+  reason: string
+  nickname: string | null
+  status: MealRequestStatus
+  createdAt: string
+}
+
+/** 희망 메뉴에 누가(어느 기기가) 투표했는지 남기는 이력 — (request_id, voter_id) 1회만 */
+export interface MealRequestVote {
+  id: string
+  requestId: string
+  voterId: string
+  createdAt: string
+}

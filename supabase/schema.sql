@@ -85,6 +85,51 @@ create table if not exists public.suggestions (
 create index if not exists suggestions_status_idx on public.suggestions (status);
 create index if not exists suggestions_created_idx on public.suggestions (created_at desc);
 
+-- ---------------------------------------------------------------------
+-- 5) 급식 만족도 투표 (기기당 날짜별 1표)
+-- ---------------------------------------------------------------------
+create table if not exists public.meal_votes (
+  id         uuid primary key default gen_random_uuid(),
+  meal_date  date not null,
+  rating     text not null check (rating in ('최고예요', '괜찮아요', '아쉬워요')),
+  voter_id   text not null,                       -- 기기(브라우저·PWA)별 고유 UUID (개인정보 아님)
+  created_at timestamptz not null default now(),
+  unique (meal_date, voter_id)                   -- 같은 날짜에 같은 기기는 1표만
+);
+
+create index if not exists meal_votes_date_idx on public.meal_votes (meal_date);
+create index if not exists meal_votes_rating_idx on public.meal_votes (meal_date, rating);
+
+-- ---------------------------------------------------------------------
+-- 6) 희망 급식 메뉴 신청 · 투표 취합
+-- ---------------------------------------------------------------------
+create table if not exists public.meal_requests (
+  id         uuid primary key default gen_random_uuid(),
+  menu       text not null,
+  reason     text not null default '',
+  nickname   text,                                -- null 이면 익명
+  status     text not null default '검토중' check (status in ('검토중', '영양사님 전달', '식단 반영')),
+  created_at timestamptz not null default now()
+);
+
+-- 이전 버전에서 쓰던 득표 집계 컬럼은 아래 투표 이력 테이블로 옮깁니다.
+alter table public.meal_requests drop column if exists votes;
+
+create index if not exists meal_requests_status_idx on public.meal_requests (status);
+create index if not exists meal_requests_created_idx on public.meal_requests (created_at desc);
+
+-- 기기당 메뉴별 1표만 남기는 투표 이력 (중복·취소 반복 불가)
+create table if not exists public.meal_request_votes (
+  id         uuid primary key default gen_random_uuid(),
+  request_id uuid not null references public.meal_requests (id) on delete cascade,
+  voter_id   text not null,
+  created_at timestamptz not null default now(),
+  unique (request_id, voter_id)
+);
+
+create index if not exists meal_request_votes_request_idx on public.meal_request_votes (request_id);
+create index if not exists meal_request_votes_created_idx on public.meal_request_votes (created_at desc);
+
 -- =====================================================================
 --  Row Level Security
 --  · 읽기는 누구나(학생 포함) 가능
@@ -96,12 +141,15 @@ alter table public.assessments   enable row level security;
 alter table public.council_posts enable row level security;
 alter table public.lost_found    enable row level security;
 alter table public.suggestions   enable row level security;
+alter table public.meal_votes    enable row level security;
+alter table public.meal_requests enable row level security;
+alter table public.meal_request_votes enable row level security;
 
 do $$
 declare
   t text;
 begin
-  foreach t in array array['assessments', 'council_posts', 'lost_found', 'suggestions']
+  foreach t in array array['assessments', 'council_posts', 'lost_found', 'suggestions', 'meal_votes', 'meal_requests', 'meal_request_votes']
   loop
     execute format('drop policy if exists "%s_select_all" on public.%I', t, t);
     execute format('create policy "%s_select_all" on public.%I for select using (true)', t, t);

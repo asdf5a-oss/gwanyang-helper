@@ -1,10 +1,23 @@
 import { isSupabaseEnabled, supabase } from './supabase'
-import { seedAssessments, seedCouncilPosts, seedLostFound, seedSuggestions } from './seed'
+import {
+  seedAssessments,
+  seedCouncilPosts,
+  seedLostFound,
+  seedMealRequests,
+  seedMealRequestVotes,
+  seedMealVotes,
+  seedSuggestions,
+} from './seed'
 import type {
   Assessment,
   CouncilPost,
   Grade,
   LostFoundItem,
+  MealRating,
+  MealRequest,
+  MealRequestStatus,
+  MealRequestVote,
+  MealVote,
   Suggestion,
   SuggestionStatus,
 } from './types'
@@ -15,7 +28,12 @@ const KEY = {
   council: 'gwanyang-helper:council:v1',
   lostFound: 'gwanyang-helper:lost-found:v1',
   suggestions: 'gwanyang-helper:suggestions:v1',
+  mealVotes: 'gwanyang-helper:meal-votes:v1',
+  mealRequests: 'gwanyang-helper:meal-requests:v1',
+  mealRequestVotes: 'gwanyang-helper:meal-request-votes:v1',
 }
+
+const VOTER_ID_KEY = 'gwanyang-helper:voter-id'
 
 export type DataMode = 'supabase' | 'demo'
 
@@ -118,6 +136,36 @@ function mapSuggestion(row: Row): Suggestion {
 
 function byDateDesc(a: { createdAt: string }, b: { createdAt: string }) {
   return b.createdAt.localeCompare(a.createdAt)
+}
+
+function mapMealVote(row: Row): MealVote {
+  return {
+    id: String(row.id),
+    mealDate: String(row.meal_date ?? '').slice(0, 10),
+    rating: (row.rating ?? '괜찮아요') as MealRating,
+    voterId: String(row.voter_id ?? ''),
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  }
+}
+
+function mapMealRequest(row: Row): MealRequest {
+  return {
+    id: String(row.id),
+    menu: String(row.menu ?? ''),
+    reason: String(row.reason ?? ''),
+    nickname: row.nickname ? String(row.nickname) : null,
+    status: (row.status ?? '검토중') as MealRequestStatus,
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  }
+}
+
+function mapMealRequestVote(row: Row): MealRequestVote {
+  return {
+    id: String(row.id),
+    requestId: String(row.request_id ?? ''),
+    voterId: String(row.voter_id ?? ''),
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -391,6 +439,195 @@ export async function deleteSuggestion(id: string) {
   writeLocal(
     KEY.suggestions,
     readLocal<Suggestion>(KEY.suggestions, seedSuggestions).filter((row) => row.id !== id),
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 급식 만족도 투표                                                    */
+/* ------------------------------------------------------------------ */
+
+/** 기기(브라우저·PWA)마다 고유한 투표자 ID — 한 번 만들면 계속 같은 값을 씁니다. */
+export function getVoterId(): string {
+  try {
+    const saved = localStorage.getItem(VOTER_ID_KEY)
+    if (saved) return saved
+    const next = uid()
+    localStorage.setItem(VOTER_ID_KEY, next)
+    return next
+  } catch {
+    return 'storage-unavailable'
+  }
+}
+
+export async function listMealVotes(from: string, to: string): Promise<MealVote[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('meal_votes')
+      .select('*')
+      .gte('meal_date', from)
+      .lte('meal_date', to)
+    if (error) throw new Error(error.message)
+    return ((data ?? []) as Row[]).map(mapMealVote)
+  }
+  return readLocal<MealVote>(KEY.mealVotes, seedMealVotes).filter(
+    (vote) => vote.mealDate >= from && vote.mealDate <= to,
+  )
+}
+
+/**
+ * 급식 만족도 투표 — 같은 날짜(meal_date)에 기기(voter_id)당 딱 1표.
+ * 이미 투표했다면 아무것도 바꾸지 않고 false 를 돌려줍니다. (재투표·변경 불가)
+ */
+export async function saveMealVote(mealDate: string, rating: MealRating): Promise<boolean> {
+  const voterId = getVoterId()
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('meal_votes')
+      .select('id')
+      .eq('meal_date', mealDate)
+      .eq('voter_id', voterId)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (data) return false
+
+    const { error: insertError } = await supabase
+      .from('meal_votes')
+      .insert({ meal_date: mealDate, rating, voter_id: voterId })
+    if (insertError) {
+      if (insertError.code === '23505') return false
+      throw new Error(insertError.message)
+    }
+    return true
+  }
+
+  const rows = readLocal<MealVote>(KEY.mealVotes, seedMealVotes)
+  if (rows.some((vote) => vote.mealDate === mealDate && vote.voterId === voterId)) return false
+  writeLocal(KEY.mealVotes, [
+    ...rows,
+    { id: uid(), mealDate, rating, voterId, createdAt: new Date().toISOString() },
+  ])
+  return true
+}
+
+/* ------------------------------------------------------------------ */
+/* 희망 급식 메뉴 신청 · 투표 취합                                     */
+/* ------------------------------------------------------------------ */
+
+export async function listMealRequests(): Promise<MealRequest[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('meal_requests')
+      .select('*')
+      .order('created_at', { ascending: false })
+    if (error) throw new Error(error.message)
+    return ((data ?? []) as Row[]).map(mapMealRequest)
+  }
+  return readLocal<MealRequest>(KEY.mealRequests, seedMealRequests).sort(byDateDesc)
+}
+
+export async function createMealRequest(input: {
+  menu: string
+  reason: string
+  nickname: string | null
+}) {
+  if (supabase) {
+    const { error } = await supabase.from('meal_requests').insert({
+      menu: input.menu,
+      reason: input.reason,
+      nickname: input.nickname,
+      status: '검토중',
+    })
+    if (error) throw new Error(error.message)
+    return
+  }
+  const rows = readLocal<MealRequest>(KEY.mealRequests, seedMealRequests)
+  writeLocal(KEY.mealRequests, [
+    { ...input, id: uid(), status: '검토중', createdAt: new Date().toISOString() },
+    ...rows,
+  ])
+}
+
+/** 희망 메뉴 득표 이력 — (request_id, voter_id) 조합으로 기기당 1표만 남습니다. */
+export async function listMealRequestVotes(): Promise<MealRequestVote[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('meal_request_votes')
+      .select('*')
+      .order('created_at', { ascending: true })
+    if (error) throw new Error(error.message)
+    return ((data ?? []) as Row[]).map(mapMealRequestVote)
+  }
+  return readLocal<MealRequestVote>(KEY.mealRequestVotes, seedMealRequestVotes)
+}
+
+/**
+ * 희망 메뉴에 기기당 딱 1표. 이미 투표한 메뉴면 false (중복·취소 반복 불가).
+ */
+export async function voteMealRequest(requestId: string): Promise<boolean> {
+  const voterId = getVoterId()
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('meal_request_votes')
+      .select('id')
+      .eq('request_id', requestId)
+      .eq('voter_id', voterId)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (data) return false
+
+    const { error: insertError } = await supabase
+      .from('meal_request_votes')
+      .insert({ request_id: requestId, voter_id: voterId })
+    if (insertError) {
+      if (insertError.code === '23505') return false
+      throw new Error(insertError.message)
+    }
+    return true
+  }
+
+  const rows = readLocal<MealRequestVote>(KEY.mealRequestVotes, seedMealRequestVotes)
+  if (rows.some((vote) => vote.requestId === requestId && vote.voterId === voterId)) return false
+  writeLocal(KEY.mealRequestVotes, [
+    ...rows,
+    { id: uid(), requestId, voterId, createdAt: new Date().toISOString() },
+  ])
+  return true
+}
+
+export async function updateMealRequestStatus(id: string, status: MealRequestStatus) {
+  if (supabase) {
+    const { error } = await supabase.from('meal_requests').update({ status }).eq('id', id)
+    if (error) throw new Error(error.message)
+    return
+  }
+  writeLocal(
+    KEY.mealRequests,
+    readLocal<MealRequest>(KEY.mealRequests, seedMealRequests).map((row) =>
+      row.id === id ? { ...row, status } : row,
+    ),
+  )
+}
+
+export async function deleteMealRequest(id: string) {
+  if (supabase) {
+    const { error: voteError } = await supabase
+      .from('meal_request_votes')
+      .delete()
+      .eq('request_id', id)
+    if (voteError) throw new Error(voteError.message)
+    const { error } = await supabase.from('meal_requests').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    return
+  }
+  writeLocal(
+    KEY.mealRequests,
+    readLocal<MealRequest>(KEY.mealRequests, seedMealRequests).filter((row) => row.id !== id),
+  )
+  writeLocal(
+    KEY.mealRequestVotes,
+    readLocal<MealRequestVote>(KEY.mealRequestVotes, seedMealRequestVotes).filter(
+      (vote) => vote.requestId !== id,
+    ),
   )
 }
 

@@ -2,15 +2,16 @@ import { useState, type ReactNode } from 'react'
 import { roleLabel, useAuth } from '../lib/auth'
 import { dataMode, resetDemoData } from '../lib/db'
 import { classNames } from '../lib/utils'
-import { IconBox, IconClipboard, IconMail, IconMegaphone, IconShield, IconInfo } from './icons'
+import { IconBox, IconClipboard, IconMail, IconMeal, IconMegaphone, IconShield, IconInfo } from './icons'
 import { Badge, Button, Field, Modal, TextInput } from './ui'
 import { useToast } from './Toast'
 
-export type TabKey = 'assessments' | 'council' | 'lost-found' | 'suggestions'
+export type TabKey = 'assessments' | 'council' | 'meals' | 'lost-found' | 'suggestions'
 
 export const TABS: { key: TabKey; label: string; icon: typeof IconClipboard }[] = [
   { key: 'assessments', label: '수행평가', icon: IconClipboard },
   { key: 'council', label: '학생회', icon: IconMegaphone },
+  { key: 'meals', label: '급식·투표', icon: IconMeal },
   { key: 'lost-found', label: '분실물', icon: IconBox },
   { key: 'suggestions', label: '건의함', icon: IconMail },
 ]
@@ -68,8 +69,8 @@ function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () => void
               <p className="font-bold text-forest-900">{roleLabel(role)} 권한</p>
               <p className="text-xs text-slate-500">
                 {role === 'teacher'
-                  ? '수행평가 관리 · 학생회 · 분실물 · 건의함 답변'
-                  : '학생회 소식 · 분실물 · 건의함 답변'}
+                  ? '수행평가 관리 · 학생회 · 급식 투표 · 분실물 · 건의함 답변'
+                  : '학생회 소식 · 급식 투표 · 분실물 · 건의함 답변'}
               </p>
             </div>
           </div>
@@ -211,7 +212,7 @@ export function Layout({
             스마트 학교생활 도우미
           </h1>
           <p className="mt-1 text-[12px] text-mint-200/85">
-            수행평가 · 학생회 · 분실물 · 건의함
+            수행평가 · 학생회 · 급식 · 분실물 · 건의함
           </p>
         </div>
 
@@ -273,7 +274,9 @@ export function Layout({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-bold leading-tight text-forest-900">관양중 도우미</p>
-            <p className="truncate text-[10px] text-forest-600/80">관양중학교 · 수행평가 · 학생회 · 분실물</p>
+            <p className="truncate text-[10px] text-forest-600/80">
+              관양중학교 · 수행평가 · 급식 · 분실물
+            </p>
           </div>
           <AdminTrigger onClick={() => setAdminOpen(true)} />
         </div>
@@ -288,7 +291,7 @@ export function Layout({
 
       {/* ---------- 모바일 하단 탭 ---------- */}
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/80 bg-white/95 shadow-tab backdrop-blur-md lg:hidden">
-        <div className="safe-bottom mx-auto grid max-w-3xl grid-cols-4">
+        <div className="safe-bottom mx-auto grid max-w-3xl grid-cols-5">
           {TABS.map((item) => {
             const Icon = item.icon
             const active = tab === item.key
@@ -296,20 +299,20 @@ export function Layout({
               <button
                 key={item.key}
                 onClick={() => onNavigate(item.key)}
-                className="flex flex-col items-center gap-1 pb-2 pt-2.5"
+                className="flex min-w-0 flex-col items-center gap-1 px-0.5 pb-2 pt-2.5"
                 aria-current={active ? 'page' : undefined}
               >
                 <span
                   className={classNames(
-                    'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
+                    'flex h-8 w-full max-w-14 items-center justify-center rounded-full transition-colors',
                     active ? 'bg-mint-100 text-forest-800' : 'text-slate-400',
                   )}
                 >
-                  <Icon width={20} height={20} strokeWidth={active ? 2.1 : 1.8} />
+                  <Icon width={19} height={19} strokeWidth={active ? 2.1 : 1.8} />
                 </span>
                 <span
                   className={classNames(
-                    'text-[10.5px] font-semibold',
+                    'whitespace-nowrap text-[10px] font-semibold tracking-[-0.02em]',
                     active ? 'text-forest-800' : 'text-slate-400',
                   )}
                 >

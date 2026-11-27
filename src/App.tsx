@@ -5,6 +5,7 @@ import { AuthProvider } from './lib/auth'
 import AssessmentsPage from './pages/Assessments'
 import CouncilPage from './pages/Council'
 import LostFoundPage from './pages/LostFound'
+import MealsPage from './pages/Meals'
 import SuggestionsPage from './pages/Suggestions'
 
 function readTab(): TabKey {
@@ -37,6 +38,7 @@ export default function App() {
         <Layout tab={tab} onNavigate={navigate}>
           {tab === 'assessments' && <AssessmentsPage />}
           {tab === 'council' && <CouncilPage />}
+          {tab === 'meals' && <MealsPage />}
           {tab === 'lost-found' && <LostFoundPage />}
           {tab === 'suggestions' && <SuggestionsPage />}
         </Layout>

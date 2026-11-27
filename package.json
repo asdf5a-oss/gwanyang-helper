@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "관양중학교 스마트 학교생활 도우미 - 수행평가 · 학생회 · 분실물 · 건의함",
+  "description": "관양중학교 스마트 학교생활 도우미 - 수행평가 · 학생회 · 급식·투표 · 분실물 · 건의함",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -15,6 +15,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",

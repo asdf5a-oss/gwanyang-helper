@@ -1,7 +1,12 @@
+import { addDays, mondayOf } from './meals'
 import type {
   Assessment,
   CouncilPost,
   LostFoundItem,
+  MealRating,
+  MealRequest,
+  MealRequestVote,
+  MealVote,
   Suggestion,
 } from './types'
 import { toISODate, uid } from './utils'
@@ -266,6 +271,115 @@ export function seedLostFound(): LostFoundItem[] {
       resolved: false,
     },
   ]
+}
+
+/** 이번 주 월~금 급식 만족도 투표 예시 (데모용) */
+export function seedMealVotes(): MealVote[] {
+  const monday = mondayOf(new Date())
+  const plan: Array<Record<MealRating, number>> = [
+    { 최고예요: 14, 괜찮아요: 6, 아쉬워요: 2 },
+    { 최고예요: 21, 괜찮아요: 5, 아쉬워요: 1 },
+    { 최고예요: 9, 괜찮아요: 8, 아쉬워요: 4 },
+    { 최고예요: 18, 괜찮아요: 7, 아쉬워요: 3 },
+    { 최고예요: 12, 괜찮아요: 9, 아쉬워요: 2 },
+  ]
+  const votes: MealVote[] = []
+  plan.forEach((counts, dayIndex) => {
+    const mealDate = toISODate(addDays(monday, dayIndex))
+    ;(Object.keys(counts) as MealRating[]).forEach((rating) => {
+      for (let index = 0; index < counts[rating]; index += 1) {
+        votes.push({
+          id: uid(),
+          mealDate,
+          rating,
+          voterId: `seed-${mealDate}-${rating}-${index}`,
+          createdAt: stamp(-2, 12),
+        })
+      }
+    })
+  })
+  return votes
+}
+
+/** 희망 급식 메뉴 신청 예시 (데모용) — id 는 투표 이력과 연결하려고 고정값을 씁니다. */
+const SEED_MEAL_REQUESTS: Array<MealRequest & { initialVotes: number }> = [
+  {
+    id: 'seed-meal-request-1',
+    menu: '치즈 떡볶이',
+    reason: '매콤한 떡볶이에 치즈가 듬뿍 올라간 게 진짜 먹고 싶어요.',
+    nickname: '2-3 떡볶이러버',
+    status: '영양사님 전달',
+    createdAt: stamp(-4, 13),
+    initialVotes: 23,
+  },
+  {
+    id: 'seed-meal-request-2',
+    menu: '딸기 생크림 케이크',
+    reason: '생일 급식처럼 특별한 날에 디저트로 나오면 좋겠어요.',
+    nickname: null,
+    status: '검토중',
+    createdAt: stamp(-3, 10),
+    initialVotes: 18,
+  },
+  {
+    id: 'seed-meal-request-3',
+    menu: '후라이드 치킨',
+    reason: '체육대회 끝나고 다 같이 먹으면 최고일 것 같아요!',
+    nickname: '3-1 먹짱',
+    status: '식단 반영',
+    createdAt: stamp(-6, 15),
+    initialVotes: 15,
+  },
+  {
+    id: 'seed-meal-request-4',
+    menu: '마라탕',
+    reason: '매운맛을 좋아하는 친구들이 많아요. 맵기 조절도 되면 좋겠어요.',
+    nickname: null,
+    status: '검토중',
+    createdAt: stamp(-2, 16),
+    initialVotes: 11,
+  },
+  {
+    id: 'seed-meal-request-5',
+    menu: '타코야키',
+    reason: '축제 때 먹었던 타코야키가 계속 생각나요.',
+    nickname: '1-5 타코',
+    status: '검토중',
+    createdAt: stamp(-1, 9),
+    initialVotes: 7,
+  },
+  {
+    id: 'seed-meal-request-6',
+    menu: '콘치즈',
+    reason: '반찬으로 나오면 밥이랑 잘 어울릴 것 같아요.',
+    nickname: null,
+    status: '검토중',
+    createdAt: stamp(-1, 14),
+    initialVotes: 4,
+  },
+]
+
+export function seedMealRequests(): MealRequest[] {
+  return SEED_MEAL_REQUESTS.map((row) => ({
+    id: row.id,
+    menu: row.menu,
+    reason: row.reason,
+    nickname: row.nickname,
+    status: row.status,
+    createdAt: row.createdAt,
+  }))
+}
+
+/** 예시 득표 수도 실제 투표 이력(기기당 1표)으로 만들어 둡니다. */
+export function seedMealRequestVotes(): MealRequestVote[] {
+  return SEED_MEAL_REQUESTS.flatMap((row) =>
+    Array.from({ length: row.initialVotes }, (_, index) => ({
+      id: uid(),
+      requestId: row.id,
+      voterId: `seed-${row.id}-${index}`,
+      createdAt: row.createdAt,
+    })),
+  )
 }
 
 export function seedSuggestions(): Suggestion[] {
