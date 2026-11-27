@@ -1,0 +1,53 @@
+{
+  "name": "관양중학교 스마트 학교생활 도우미",
+  "short_name": "관양중 도우미",
+  "description": "관양중 수행평가 · 학생회 · 분실물 · 건의함을 한 곳에서",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F8FD",
+  "theme_color": "#102F58",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "수행평가",
+      "short_name": "수행평가",
+      "url": "/#/assessments",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "분실물",
+      "short_name": "분실물",
+      "url": "/#/lost-found",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "건의함",
+      "short_name": "건의함",
+      "url": "/#/suggestions",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

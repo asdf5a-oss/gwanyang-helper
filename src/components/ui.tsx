@@ -1,0 +1,300 @@
+import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { classNames } from '../lib/utils'
+import { IconX } from './icons'
+
+/* ------------------------------- Badge ------------------------------- */
+
+type BadgeTone = 'navy' | 'sky' | 'gray' | 'green' | 'amber' | 'red' | 'outline' | 'purple'
+
+const badgeTones: Record<BadgeTone, string> = {
+  navy: 'bg-navy-700 text-white',
+  sky: 'bg-sky-100 text-sky-700',
+  gray: 'bg-slate-100 text-slate-600',
+  green: 'bg-emerald-100 text-emerald-700',
+  amber: 'bg-amber-100 text-amber-800',
+  red: 'bg-rose-100 text-rose-700',
+  purple: 'bg-violet-100 text-violet-700',
+  outline: 'border border-navy-200 text-navy-700 bg-white',
+}
+
+export function Badge({
+  children,
+  tone = 'gray',
+  className,
+}: {
+  children: ReactNode
+  tone?: BadgeTone
+  className?: string
+}) {
+  return (
+    <span
+      className={classNames(
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none',
+        badgeTones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+/* ------------------------------- Button ------------------------------ */
+
+type ButtonVariant = 'primary' | 'soft' | 'ghost' | 'danger' | 'white'
+type ButtonSize = 'sm' | 'md'
+
+const buttonVariants: Record<ButtonVariant, string> = {
+  primary:
+    'bg-navy-800 text-white shadow-sm hover:bg-navy-700 active:bg-navy-900 disabled:bg-navy-300',
+  soft: 'bg-sky-50 text-sky-700 hover:bg-sky-100 active:bg-sky-200 border border-sky-100',
+  ghost: 'text-navy-700 hover:bg-navy-50 active:bg-navy-100',
+  danger: 'bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-100',
+  white: 'bg-white text-navy-800 border border-navy-100 shadow-sm hover:bg-navy-50',
+}
+
+const buttonSizes: Record<ButtonSize, string> = {
+  sm: 'h-9 px-3 text-[13px] rounded-xl gap-1.5',
+  md: 'h-11 px-4 text-sm rounded-2xl gap-2',
+}
+
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  className,
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return (
+    <button
+      className={classNames(
+        'inline-flex items-center justify-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+        buttonVariants[variant],
+        buttonSizes[size],
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
+/* ------------------------------- Modal ------------------------------- */
+
+export function Modal({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+}: {
+  open: boolean
+  title: string
+  description?: string
+  onClose: () => void
+  children: ReactNode
+  footer?: ReactNode
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previous
+    }
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
+      <button
+        aria-label="닫기"
+        className="absolute inset-0 bg-navy-900/45 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+      <div className="relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+          <div>
+            <h2 className="text-base font-bold text-navy-900">{title}</h2>
+            {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="닫기"
+            className="-mr-1 -mt-1 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          >
+            <IconX width={18} height={18} />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        {footer && (
+          <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3.5">
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------- Form -------------------------------- */
+
+export const inputClass =
+  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100'
+
+export const labelClass = 'mb-1.5 block text-[12px] font-semibold text-slate-600'
+
+export function Field({
+  label,
+  required,
+  hint,
+  children,
+  className,
+}: {
+  label: string
+  required?: boolean
+  hint?: string
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <label className={classNames('block', className)}>
+      <span className={labelClass}>
+        {label}
+        {required && <span className="ml-0.5 text-rose-500">*</span>}
+      </span>
+      {children}
+      {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
+    </label>
+  )
+}
+
+export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={classNames(inputClass, props.className)} />
+}
+
+export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={classNames(inputClass, 'min-h-[96px] resize-y', props.className)} />
+}
+
+export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={classNames(inputClass, 'appearance-none bg-[length:16px] pr-8', props.className)}
+      style={{
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'right 10px center',
+        ...props.style,
+      }}
+    />
+  )
+}
+
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  label: string
+  description?: string
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 transition hover:border-sky-300">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600 accent-sky-600"
+      />
+      <span>
+        <span className="block text-[13px] font-semibold text-navy-800">{label}</span>
+        {description && <span className="mt-0.5 block text-[11px] text-slate-500">{description}</span>}
+      </span>
+    </label>
+  )
+}
+
+/* ------------------------------ Misc --------------------------------- */
+
+export function Chip({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean
+  children: ReactNode
+  onClick: () => void
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={classNames(
+        'shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition',
+        active
+          ? 'bg-navy-800 text-white shadow-sm'
+          : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-navy-50 hover:text-navy-800',
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon?: ReactNode
+  title: string
+  description?: string
+  action?: ReactNode
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 px-6 py-12 text-center">
+      {icon && (
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-500">
+          {icon}
+        </div>
+      )}
+      <p className="text-sm font-semibold text-navy-800">{title}</p>
+      {description && <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  )
+}
+
+export function SectionHeading({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string
+  subtitle?: string
+  right?: ReactNode
+}) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 className="text-[15px] font-bold text-navy-900">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+      </div>
+      {right}
+    </div>
+  )
+}
