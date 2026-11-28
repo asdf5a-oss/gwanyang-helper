@@ -75,6 +75,9 @@ export interface LostFoundItem {
   contact?: string
   storage?: string
   resolved: boolean
+  /** 학생회·선생님이 남기는 안내·답변 */
+  answer?: string
+  answeredAt?: string
   createdAt: string
 }
 
@@ -99,7 +102,7 @@ export interface Suggestion {
   createdAt: string
 }
 
-export type Role = 'teacher' | 'council'
+export type Role = 'student' | 'council' | 'teacher' | 'admin'
 
 /* ------------------------------------------------------------------ */
 /* 급식 · 투표                                                         */

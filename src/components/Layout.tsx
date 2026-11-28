@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { roleLabel, useAuth } from '../lib/auth'
-import { dataMode, resetDemoData } from '../lib/db'
+import { roleEmoji, roleLabel, useAuth } from '../lib/auth'
+import { dataMode } from '../lib/db'
 import { classNames } from '../lib/utils'
 import {
-  IconBox,
   IconCheck,
   IconClipboard,
   IconHome,
@@ -11,10 +10,10 @@ import {
   IconMail,
   IconMeal,
   IconMegaphone,
-  IconShield,
+  IconBox,
 } from './icons'
-import { Badge, Button, Field, Modal, TextInput } from './ui'
-import { useToast } from './Toast'
+import { LoginModal } from './LoginModal'
+import { Badge, Button, Modal } from './ui'
 
 export type TabKey = 'assessments' | 'council' | 'meals' | 'lost-found' | 'suggestions'
 
@@ -29,159 +28,30 @@ export const TABS: { key: TabKey; label: string; icon: typeof IconClipboard }[] 
   { key: 'suggestions', label: '건의함', icon: IconMail },
 ]
 
-function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { role, login, logout, teacherPin, councilPin } = useAuth()
-  const { toast } = useToast()
-  const [pin, setPin] = useState('')
-  const [error, setError] = useState('')
+/* --------------------------- 프로필 · 로그인 --------------------------- */
 
-  const submit = () => {
-    const next = login(pin)
-    if (next) {
-      setPin('')
-      setError('')
-      toast(`${roleLabel(next)} 모드로 전환했습니다.`)
-      onClose()
-    } else {
-      setError('비밀번호가 맞지 않습니다.')
-    }
-  }
+function ProfileTrigger({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
+  const { role, student } = useAuth()
+  const label = student
+    ? compact
+      ? student.name
+      : `${student.name} · ${student.grade}학년 ${student.classNo}반`
+    : role
+      ? roleLabel(role)
+      : '로그인'
 
-  if (role) {
-    return (
-      <Modal
-        open={open}
-        onClose={onClose}
-        title={`${roleLabel(role)} 모드 사용 중`}
-        description="글 작성·수정·삭제와 답변 기능을 사용할 수 있습니다."
-        footer={
-          <>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              닫기
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => {
-                logout()
-                toast('관리자 모드를 종료했습니다.', 'info')
-                onClose()
-              }}
-            >
-              로그아웃
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-3 text-sm text-slate-600">
-          <div className="flex items-center gap-3 rounded-2xl bg-mint-100 px-4 py-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-forest-500">
-              <IconShield />
-            </span>
-            <div>
-              <p className="font-bold text-forest-900">{roleLabel(role)} 권한</p>
-              <p className="text-xs text-slate-500">
-                {role === 'teacher'
-                  ? '수행평가 관리 · 학생회 · 급식 투표 · 분실물 · 건의함 답변'
-                  : '학생회 소식 · 급식 투표 · 분실물 · 건의함 답변'}
-              </p>
-            </div>
-          </div>
-          {dataMode === 'demo' && (
-            <div className="rounded-2xl border border-dashed border-slate-200 p-3.5">
-              <p className="text-xs font-semibold text-slate-600">데모 데이터</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-                지금 화면은 브라우저 저장소(localStorage)에 저장됩니다. 예시 데이터를 처음 상태로
-                되돌리려면 아래 버튼을 눌러 주세요.
-              </p>
-              <Button
-                variant="white"
-                size="sm"
-                className="mt-2.5"
-                onClick={() => {
-                  if (window.confirm('데모 데이터를 처음 예시 상태로 되돌릴까요?')) {
-                    resetDemoData()
-                    toast('데모 데이터를 초기화했습니다. 새로고침합니다.', 'info')
-                    window.setTimeout(() => window.location.reload(), 500)
-                  }
-                }}
-              >
-                데모 데이터 초기화
-              </Button>
-            </div>
-          )}
-        </div>
-      </Modal>
-    )
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="관리자(선생님·학생회) 인증"
-      description="수행평가 등록과 답변 작성을 위해 비밀번호를 입력해 주세요."
-      footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            취소
-          </Button>
-          <Button size="sm" onClick={submit} disabled={!pin.trim()}>
-            인증하기
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-3">
-        <Field label="관리자 비밀번호" required>
-          <TextInput
-            type="password"
-            inputMode="numeric"
-            value={pin}
-            autoFocus
-            placeholder="비밀번호 입력"
-            onChange={(event) => {
-              setPin(event.target.value)
-              setError('')
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') submit()
-            }}
-          />
-        </Field>
-        {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
-        <div className="flex items-start gap-2 rounded-2xl bg-forest-50 px-3.5 py-3 text-[11px] leading-relaxed text-forest-700">
-          <IconInfo width={16} height={16} className="mt-0.5 shrink-0" />
-          {dataMode === 'demo' ? (
-            <p>
-              데모 기본 비밀번호 — 선생님 <b>{teacherPin}</b> · 학생회 <b>{councilPin}</b>
-              <br />
-              실제 운영 시 <code className="rounded bg-white px-1">VITE_TEACHER_PIN</code>,
-              <code className="ml-1 rounded bg-white px-1">VITE_COUNCIL_PIN</code> 환경변수로 바꿔 주세요.
-            </p>
-          ) : (
-            <p>비밀번호는 학교에서 안내받은 값을 입력해 주세요. 분실했다면 관리자에게 문의하세요.</p>
-          )}
-        </div>
-      </div>
-    </Modal>
-  )
-}
-
-function AdminTrigger({ onClick, className }: { onClick: () => void; className?: string }) {  const { role } = useAuth()
   return (
     <button
       onClick={onClick}
       className={classNames(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition',
+        'inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition',
         role
           ? 'bg-mint-200 text-forest-700 hover:bg-forest-100'
           : 'bg-white text-forest-700 ring-1 ring-forest-100 hover:bg-forest-50',
-        className,
       )}
     >
-      <IconShield width={16} height={16} />
-      {role ? roleLabel(role) : '선생님 모드'}
+      <span className="text-[13px] leading-none">{roleEmoji(role)}</span>
+      <span className="max-w-[92px] truncate">{label}</span>
     </button>
   )
 }
@@ -300,9 +170,8 @@ export function Layout({
   onNavigate: (key: TabKey) => void
   children: ReactNode
 }) {
-  const [adminOpen, setAdminOpen] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
-  const { role } = useAuth()
+  const { role, student, openLogin } = useAuth()
 
   return (
     <div className="min-h-dvh">
@@ -371,22 +240,43 @@ export function Layout({
                 : '이 기기 브라우저에 저장됩니다. .env에 Supabase를 연결하면 실제 DB로 전환됩니다.'}
             </p>
           </div>
+
+          <button
+            onClick={openLogin}
+            className={classNames(
+              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[12px] font-semibold transition',
+              role ? 'bg-white/15 text-white hover:bg-white/20' : 'bg-white/10 text-white hover:bg-white/15',
+            )}
+          >
+            <span className="text-lg leading-none">{roleEmoji(role)}</span>
+            <span className="min-w-0 flex-1">
+              {student ? (
+                <>
+                  <span className="block truncate text-[13px] font-bold">{student.name}</span>
+                  <span className="block truncate text-[10.5px] font-medium text-mint-100/80">
+                    {student.grade}학년 {student.classNo}반 · {roleLabel(role)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="block truncate text-[13px] font-bold">
+                    {role ? roleLabel(role) : '역할 로그인'}
+                  </span>
+                  <span className="block truncate text-[10.5px] font-medium text-mint-100/80">
+                    {role ? '내 프로필 · 로그아웃' : '학생 · 학생회 · 선생님 · 관리자'}
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="text-mint-100/60">›</span>
+          </button>
+
           <button
             onClick={() => setInstallOpen(true)}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/15"
           >
             <IconHome width={16} height={16} />
             앱으로 설치하기
-          </button>
-          <button
-            onClick={() => setAdminOpen(true)}
-            className={classNames(
-              'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-semibold transition',
-              role ? 'bg-forest-500 text-white hover:bg-forest-400' : 'bg-white/10 text-white hover:bg-white/15',
-            )}
-          >
-            <IconShield width={16} height={16} />
-            {role ? `${roleLabel(role)} 모드` : '선생님 · 학생회 로그인'}
           </button>
         </div>
       </aside>
@@ -411,7 +301,7 @@ export function Layout({
             <IconHome width={14} height={14} />
             앱 설치
           </button>
-          <AdminTrigger onClick={() => setAdminOpen(true)} />
+          <ProfileTrigger onClick={openLogin} compact />
         </div>
       </header>
 
@@ -457,8 +347,8 @@ export function Layout({
         </div>
       </nav>
 
-      <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
       <InstallGuideModal open={installOpen} onClose={() => setInstallOpen(false)} />
+      <LoginModal />
     </div>
   )
 }

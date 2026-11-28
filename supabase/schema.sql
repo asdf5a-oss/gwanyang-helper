@@ -57,8 +57,14 @@ create table if not exists public.lost_found (
   contact     text,
   storage     text,
   resolved    boolean not null default false,
+  answer      text,
+  answered_at timestamptz,
   created_at  timestamptz not null default now()
 );
+
+-- 기존 DB에 답변 칸만 더할 때
+ alter table public.lost_found add column if not exists answer text;
+ alter table public.lost_found add column if not exists answered_at timestamptz;
 
 create index if not exists lost_found_kind_idx on public.lost_found (kind);
 create index if not exists lost_found_resolved_idx on public.lost_found (resolved);

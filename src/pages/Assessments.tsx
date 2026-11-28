@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../lib/auth'
+import { useAuth, type StudentProfile } from '../lib/auth'
 import { deleteAssessment, listAssessments, saveAssessment } from '../lib/db'
 import { fileSummary, uploadFile } from '../lib/files'
 import {
@@ -166,6 +166,104 @@ function ClassPicker({
       <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
         고른 학년·반은 이 기기에 저장돼 다음에 열어도 그대로예요.
       </p>
+    </div>
+  )
+}
+
+/* ----------------------- 학생 전용 내 학년·반 카드 ---------------------- */
+
+function StudentClassCard({
+  student,
+  timetable,
+  onChange,
+}: {
+  student: StudentProfile
+  timetable: TimetableData | null
+  onChange: (next: MyClass) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [grade, setGrade] = useState<Grade>(student.grade)
+  const [classNo, setClassNo] = useState<number>(student.classNo)
+  const numbers = classNumbersOf(timetable, grade)
+
+  useEffect(() => {
+    if (!open) return
+    setGrade(student.grade)
+    setClassNo(student.classNo)
+  }, [open, student])
+
+  useEffect(() => {
+    if (!numbers.includes(classNo)) setClassNo(numbers[0] ?? 1)
+  }, [numbers, classNo])
+
+  return (
+    <div className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint-100 text-xl">
+          🎒
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="text-[13.5px] font-bold text-forest-900">{student.name}</p>
+            <Badge tone="brand">
+              {student.grade}학년 {student.classNo}반 전용
+            </Badge>
+          </div>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+            우리 반 시간표와 우리 학년 수행평가만 보여 드려요.
+          </p>
+        </div>
+        <Button variant="white" size="sm" onClick={() => setOpen(true)}>
+          <IconEdit width={14} height={14} />
+          학년·반 수정
+        </Button>
+      </div>
+
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="내 학년·반 수정"
+        description="반이 바뀌었다면 여기서 고쳐 주세요."
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              취소
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                onChange({ grade, classNo })
+                setOpen(false)
+              }}
+            >
+              저장
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <span className="mb-1.5 block text-[12px] font-semibold text-slate-600">학년</span>
+            <div className="flex gap-1.5">
+              {GRADES.map((value) => (
+                <Chip key={value} active={grade === value} onClick={() => setGrade(value)}>
+                  {value}학년
+                </Chip>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[12px] font-semibold text-slate-600">반</span>
+            <div className="flex flex-wrap gap-1.5">
+              {numbers.map((value) => (
+                <Chip key={value} active={classNo === value} onClick={() => setClassNo(value)}>
+                  {value}반
+                </Chip>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }
@@ -917,7 +1015,7 @@ function AssessmentFormModal({
 /* ------------------------------- 페이지 ------------------------------ */
 
 export default function AssessmentsPage() {
-  const { isTeacher } = useAuth()
+  const { canManageAssessments, student, role, updateStudent, openLogin } = useAuth()
   const { toast } = useToast()
   const [items, setItems] = useState<Assessment[]>([])
   const [loading, setLoading] = useState(true)
@@ -929,7 +1027,14 @@ export default function AssessmentsPage() {
   const [editing, setEditing] = useState<Assessment | null>(null)
 
   const [timetable, setTimetable] = useState<TimetableData | null>(null)
-  const [myClass, setMyClass] = useState<MyClass>(() => loadMyClass())
+  const [savedClass, setSavedClass] = useState<MyClass>(() => loadMyClass())
+  /** 학생·학생회 임원으로 로그인하면 내 학년·반으로 고정됩니다. */
+  const myClass = useMemo<MyClass>(
+    () => (student ? { grade: student.grade, classNo: student.classNo } : savedClass),
+    [student, savedClass],
+  )
+  /** 학생 전용 화면: 학년 선택 버튼을 숨기고 내 학년만 보여 줍니다. */
+  const gradeFilter: Grade | 'all' = student ? student.grade : grade
   const [weekIndex, setWeekIndex] = useState(0)
   const [settings, setSettings] = useState<NotifySettings>(() => loadNotifySettings())
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>(() =>
@@ -966,7 +1071,11 @@ export default function AssessmentsPage() {
   }, [])
 
   const updateMyClass = (next: MyClass) => {
-    setMyClass(next)
+    if (student) {
+      updateStudent({ grade: next.grade, classNo: next.classNo })
+      return
+    }
+    setSavedClass(next)
     saveMyClass(next)
   }
 
@@ -1097,7 +1206,7 @@ export default function AssessmentsPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter((item) => {
-      if (grade !== 'all' && item.grade !== grade) return false
+      if (gradeFilter !== 'all' && item.grade !== gradeFilter) return false
       if (subject !== 'all' && item.subject !== subject) return false
       if (!q) return true
       return [item.title, item.content, item.subject, item.teacher ?? '']
@@ -1105,7 +1214,7 @@ export default function AssessmentsPage() {
         .toLowerCase()
         .includes(q)
     })
-  }, [items, grade, subject, query])
+  }, [items, gradeFilter, subject, query])
 
   const upcoming = filtered
     .filter((item) => item.endDate >= today)
@@ -1115,12 +1224,13 @@ export default function AssessmentsPage() {
     .sort((a, b) => b.endDate.localeCompare(a.endDate))
 
   const thisWeek = items.filter((item) => {
+    if (student && item.grade !== student.grade) return false
     const diff = ddayInfo(item.endDate)
     return item.endDate >= today && (diff.label === 'D-DAY' || /^D-[1-7]$/.test(diff.label))
   }).length
 
   const next = items
-    .filter((item) => item.endDate >= today)
+    .filter((item) => item.endDate >= today && (!student || item.grade === student.grade))
     .sort((a, b) => a.endDate.localeCompare(b.endDate))[0]
 
   const openCreate = () => {
@@ -1154,7 +1264,7 @@ export default function AssessmentsPage() {
                 우리 반 시간표와 함께 D-Day를 놓치지 않게 알려 드려요.
               </p>
             </div>
-            {isTeacher && (
+            {canManageAssessments && (
               <Button variant="white" size="sm" onClick={openCreate} className="shrink-0">
                 <IconPlus width={15} height={15} />
                 등록
@@ -1203,7 +1313,25 @@ export default function AssessmentsPage() {
       />
 
       {/* 내 학년·반 + 시간표 */}
-      <ClassPicker timetable={timetable} myClass={myClass} onChange={updateMyClass} />
+      {student ? (
+        <StudentClassCard student={student} timetable={timetable} onChange={updateMyClass} />
+      ) : (
+        <>
+          {role === null && (
+            <button
+              onClick={openLogin}
+              className="flex w-full items-center gap-2.5 rounded-2xl border border-dashed border-forest-200 bg-mint-100/50 px-3.5 py-3 text-left transition hover:bg-mint-100"
+            >
+              <span className="text-lg">🎒</span>
+              <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-forest-800">
+                학생으로 로그인하면 <b>우리 반 시간표</b>와 <b>우리 학년 수행평가</b>만 보여요.
+              </span>
+              <span className="shrink-0 text-[11.5px] font-bold text-forest-600">로그인 →</span>
+            </button>
+          )}
+          <ClassPicker timetable={timetable} myClass={myClass} onChange={updateMyClass} />
+        </>
+      )}
       <ClassTimetable
         timetable={timetable}
         myClass={myClass}
@@ -1214,16 +1342,27 @@ export default function AssessmentsPage() {
 
       {/* 필터 */}
       <section className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
-        <div className="flex gap-1.5">
-          <Chip active={grade === 'all'} onClick={() => setGrade('all')}>
-            전체
-          </Chip>
-          {GRADES.map((value) => (
-            <Chip key={value} active={grade === value} onClick={() => setGrade(value)}>
-              {value}학년
+        {student ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="brand">
+              {student.grade}학년 {student.classNo}반 전용
+            </Badge>
+            <span className="text-[11.5px] text-slate-500">
+              다른 학년 수행평가는 숨겨 두었어요.
+            </span>
+          </div>
+        ) : (
+          <div className="flex gap-1.5">
+            <Chip active={grade === 'all'} onClick={() => setGrade('all')}>
+              전체
             </Chip>
-          ))}
-        </div>
+            {GRADES.map((value) => (
+              <Chip key={value} active={grade === value} onClick={() => setGrade(value)}>
+                {value}학년
+              </Chip>
+            ))}
+          </div>
+        )}
 
         <div className="relative mt-2.5">
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 md:flex-wrap md:overflow-visible">
@@ -1292,10 +1431,10 @@ export default function AssessmentsPage() {
       ) : (
         <div className="space-y-3">
           <SectionHeading
-            title="진행 중 · 예정"
+            title={student ? `${student.grade}학년 수행평가` : '진행 중 · 예정'}
             subtitle={`${upcoming.length}건 · 마감이 가까운 순`}
             right={
-              isTeacher ? (
+              canManageAssessments ? (
                 <Button variant="soft" size="sm" onClick={openCreate}>
                   <IconPlus width={14} height={14} />
                   수행평가 등록
@@ -1312,7 +1451,7 @@ export default function AssessmentsPage() {
               <AssessmentCard
                 key={item.id}
                 item={item}
-                canEdit={isTeacher}
+                canEdit={canManageAssessments}
                 hint={hintFor(item)}
                 myClass={myClass}
                 onEdit={(target) => {
@@ -1340,7 +1479,7 @@ export default function AssessmentsPage() {
                     <AssessmentCard
                       key={item.id}
                       item={item}
-                      canEdit={isTeacher}
+                      canEdit={canManageAssessments}
                       hint={hintFor(item)}
                       myClass={myClass}
                       onEdit={(target) => {
@@ -1358,7 +1497,7 @@ export default function AssessmentsPage() {
         </div>
       )}
 
-      {isTeacher && (
+      {canManageAssessments && (
         <div className="flex items-center justify-center pt-1">
           <Button variant="ghost" size="sm" onClick={openCreate}>
             <IconCheck width={14} height={14} />

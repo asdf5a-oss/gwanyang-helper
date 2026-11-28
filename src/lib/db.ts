@@ -113,6 +113,8 @@ function mapLostFound(row: Row): LostFoundItem {
     contact: row.contact ? String(row.contact) : undefined,
     storage: row.storage ? String(row.storage) : undefined,
     resolved: Boolean(row.resolved),
+    answer: row.answer ? String(row.answer) : undefined,
+    answeredAt: row.answered_at ? String(row.answered_at) : undefined,
     createdAt: String(row.created_at ?? new Date().toISOString()),
   }
 }
@@ -346,6 +348,25 @@ export async function setLostFoundResolved(id: string, resolved: boolean) {
     KEY.lostFound,
     readLocal<LostFoundItem>(KEY.lostFound, seedLostFound).map((row) =>
       row.id === id ? { ...row, resolved } : row,
+    ),
+  )
+}
+
+/** 학생회·선생님이 분실물 글에 안내(답변)를 남깁니다. */
+export async function answerLostFound(id: string, answer: string) {
+  const answeredAt = new Date().toISOString()
+  if (supabase) {
+    const { error } = await supabase
+      .from('lost_found')
+      .update({ answer, answered_at: answeredAt })
+      .eq('id', id)
+    if (error) throw new Error(error.message)
+    return
+  }
+  writeLocal(
+    KEY.lostFound,
+    readLocal<LostFoundItem>(KEY.lostFound, seedLostFound).map((row) =>
+      row.id === id ? { ...row, answer, answeredAt } : row,
     ),
   )
 }

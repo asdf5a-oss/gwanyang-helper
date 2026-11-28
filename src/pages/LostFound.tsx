@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
-import { createLostFound, deleteLostFound, listLostFound, setLostFoundResolved } from '../lib/db'
+import {
+  answerLostFound,
+  createLostFound,
+  deleteLostFound,
+  listLostFound,
+  setLostFoundResolved,
+} from '../lib/db'
 import { uploadFile } from '../lib/files'
 import type { LostFoundItem, LostFoundKind } from '../lib/types'
 import { classNames, timeAgo } from '../lib/utils'
@@ -8,6 +14,7 @@ import {
   IconBox,
   IconCheck,
   IconImage,
+  IconMail,
   IconPaperclip,
   IconPin,
   IconPlus,
@@ -39,12 +46,14 @@ const STORAGE_OPTIONS = ['교무실', '학생회실', '담임 선생님께 전�
 function LostFoundCard({
   item,
   canManage,
+  onAnswer,
   onResolve,
   onReopen,
   onDelete,
 }: {
   item: LostFoundItem
   canManage: boolean
+  onAnswer: (item: LostFoundItem) => void
   onResolve: (item: LostFoundItem) => void
   onReopen: (item: LostFoundItem) => void
   onDelete: (item: LostFoundItem) => void
@@ -100,6 +109,15 @@ function LostFoundCard({
           )}
         </div>
 
+        {item.answer && (
+          <div className="mt-2.5 rounded-xl border border-mint-200 bg-mint-100/70 px-3 py-2.5">
+            <p className="text-[10.5px] font-bold text-forest-700">📣 학생회 · 선생님 안내</p>
+            <p className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-forest-800">
+              {item.answer}
+            </p>
+          </div>
+        )}
+
         <div className="mt-2.5 flex items-center gap-1.5">
           {item.resolved ? (
             canManage ? (
@@ -118,13 +136,94 @@ function LostFoundCard({
             </Button>
           )}
           {canManage && (
-            <Button variant="danger" size="sm" onClick={() => onDelete(item)} aria-label="삭제">
-              <IconTrash width={14} height={14} />
-            </Button>
+            <>
+              <Button variant="soft" size="sm" onClick={() => onAnswer(item)}>
+                <IconMail width={14} height={14} />
+                {item.answer ? '답변 수정' : '답변'}
+              </Button>
+              <Button variant="danger" size="sm" onClick={() => onDelete(item)} aria-label="삭제">
+                <IconTrash width={14} height={14} />
+              </Button>
+            </>
           )}
         </div>
       </div>
     </article>
+  )
+}
+
+/* --------------------------- 분실물 답변 작성 -------------------------- */
+
+function LostFoundAnswerModal({
+  item,
+  onClose,
+  onSaved,
+}: {
+  item: LostFoundItem | null
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const { toast } = useToast()
+  const [draft, setDraft] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (item) setDraft(item.answer ?? '')
+  }, [item])
+
+  const save = async () => {
+    if (!item) return
+    if (!draft.trim()) {
+      toast('안내 내용을 입력해 주세요.', 'error')
+      return
+    }
+    setSaving(true)
+    try {
+      await answerLostFound(item.id, draft.trim())
+      toast('답변을 등록했습니다. 학생 화면에 바로 보여요.')
+      onSaved()
+      onClose()
+    } catch (err) {
+      toast(err instanceof Error ? err.message : '답변 등록에 실패했습니다.', 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={Boolean(item)}
+      onClose={onClose}
+      title="📣 분실물 답변 작성"
+      description={item ? `'${item.itemName}' 글에 남길 안내입니다.` : undefined}
+      footer={
+        <>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            취소
+          </Button>
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? '등록 중…' : item?.answer ? '답변 수정' : '답변 등록'}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-2.5">
+        <div className="rounded-xl bg-slate-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-500">
+          {item?.kind === '찾아요'
+            ? '찾는 물건을 확인했다면 보관 장소·수령 방법을 알려 주세요.'
+            : '주운 물건의 보관 장소와 수령 시간을 알려 주세요.'}
+        </div>
+        <TextArea
+          value={draft}
+          autoFocus
+          placeholder="예) 학생회실에 보관 중이에요. 점심시간에 학생회실로 와서 확인해 주세요."
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <p className="text-[10.5px] text-slate-400">
+          답변을 남긴 뒤 카드의 ‘해결 완료’를 누르면 찾음(해결) 상태로 바뀝니다.
+        </p>
+      </div>
+    </Modal>
   )
 }
 
@@ -369,6 +468,7 @@ export default function LostFoundPage() {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  const [answering, setAnswering] = useState<LostFoundItem | null>(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -526,6 +626,7 @@ export default function LostFoundPage() {
               key={item.id}
               item={item}
               canManage={canManage}
+              onAnswer={setAnswering}
               onResolve={resolve}
               onReopen={reopen}
               onDelete={remove}
@@ -542,6 +643,12 @@ export default function LostFoundPage() {
       <LostFoundFormModal
         open={formOpen}
         onClose={() => setFormOpen(false)}
+        onSaved={() => void refresh()}
+      />
+
+      <LostFoundAnswerModal
+        item={answering}
+        onClose={() => setAnswering(null)}
         onSaved={() => void refresh()}
       />
     </div>
