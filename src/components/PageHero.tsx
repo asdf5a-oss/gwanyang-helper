@@ -55,11 +55,11 @@ export function PageHero({
         src={CAMPUS_ILLUSTRATION}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[74%_58%] opacity-50"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[74%_58%] opacity-60"
       />
       {/* 가독성 확보용 그라데이션 블렌드 */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/80 to-forest-800/25" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/10 to-forest-900/30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/78 to-forest-800/20" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/10 to-forest-900/25" />
       {/* 교표 워터마크 */}
       <img
         src={EMBLEM_SRC}

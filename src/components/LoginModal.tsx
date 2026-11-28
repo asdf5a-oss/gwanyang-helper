@@ -28,10 +28,10 @@ function LoginBanner() {
         <img
           src={CAMPUS_PHOTO}
           alt="관양중학교 전경"
-          className="absolute inset-0 h-full w-full object-cover object-[66%_30%]"
+          className="absolute inset-0 h-full w-full object-cover object-[64%_32%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/78 to-forest-900/8" />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/10 to-forest-900/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/55 to-forest-900/5" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/60 via-transparent to-forest-900/20" />
         <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-ginkgo-400 via-ginkgo-200/70 to-transparent" />
 
         <div className="absolute left-5 top-4">
