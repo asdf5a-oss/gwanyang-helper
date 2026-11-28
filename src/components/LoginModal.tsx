@@ -17,7 +17,7 @@ type PinRole = 'council' | 'teacher' | 'admin'
 type Step = 'roles' | 'student' | 'pin' | 'edit'
 
 /** 학교 전경·교표 — GitHub Pages 하위 경로에서도 찾을 수 있도록 배포 경로 기준 */
-const CAMPUS_PHOTO = `${import.meta.env.BASE_URL}images/campus-photo.jpg`
+const CAMPUS_PHOTO = `${import.meta.env.BASE_URL}images/campus-photo-duotone.jpg`
 const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
 
 /** 로그인 모달 상단 — 관양중학교 전경 배너 + 교표 + 반투명 그라데이션 */
