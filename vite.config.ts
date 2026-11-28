@@ -52,6 +52,10 @@ function neisMealsProxy(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages(https://asdf5a-oss.github.io/gwanyang-helper/)처럼 하위 경로에 올릴 때는
+  // GITHUB_PAGES=true 로 빌드합니다. 그 외(로컬·Vercel)에는 상대 경로로 빌드해
+  // 어느 경로에 두어도 JS/CSS/이미지가 그대로 불러와집니다.
+  base: process.env.GITHUB_PAGES === 'true' ? '/gwanyang-helper/' : './',
   plugins: [react(), neisMealsProxy()],
   server: {
     host: true,

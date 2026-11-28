@@ -224,6 +224,20 @@ function fallbackMeals(from: string, to: string): Meal[] {
 
 const REQUEST_TIMEOUT_MS = 8000
 
+/** 배포된 정적 급식 파일 (`/api/meals` 를 쓸 수 없는 정적 호스팅용, 매일 GitHub Actions 가 갱신) */
+const STATIC_MEALS_URL = `${import.meta.env.BASE_URL}meals.json`
+
+function parseMealsPayload(payload: unknown): ApiMealRow[] | null {
+  if (
+    typeof payload !== 'object' ||
+    payload === null ||
+    !Array.isArray((payload as { meals?: unknown }).meals)
+  ) {
+    return null
+  }
+  return (payload as { meals: ApiMealRow[] }).meals
+}
+
 async function requestMeals(from: string, to: string): Promise<Meal[]> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
@@ -234,33 +248,75 @@ async function requestMeals(from: string, to: string): Promise<Meal[]> {
     )
     if (!response.ok) throw new Error(`NEIS 급식 API 응답 오류 (HTTP ${response.status})`)
     const payload = (await response.json()) as unknown
-    if (
-      typeof payload !== 'object' ||
-      payload === null ||
-      !Array.isArray((payload as { meals?: unknown }).meals)
-    ) {
-      throw new Error('NEIS 급식 API 응답 형식이 올바르지 않습니다.')
-    }
-    const rows = (payload as { meals: ApiMealRow[] }).meals
+    const rows = parseMealsPayload(payload)
+    if (!rows) throw new Error('NEIS 급식 API 응답 형식이 올바르지 않습니다.')
     return rows.map(mapApiMeal).sort((a, b) => a.date.localeCompare(b.date))
   } finally {
     window.clearTimeout(timer)
   }
 }
 
+interface StaticMealsResult {
+  meals: Meal[]
+  /** 요청한 기간이 meals.json 이 담고 있는 범위 안에 있는지 */
+  covers: boolean
+}
+
+/**
+ * 정적 호스팅(GitHub Pages)에서는 `/api/meals` 가 없으므로 미리 받아 둔 `meals.json` 을 씁니다.
+ * 파일이 없거나(404·HTML 응답) 형식이 다르면 null 을 돌려줍니다.
+ */
+async function requestStaticMeals(from: string, to: string): Promise<StaticMealsResult | null> {
+  try {
+    const response = await fetch(STATIC_MEALS_URL, {
+      headers: { accept: 'application/json' },
+      cache: 'no-cache',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    })
+    if (!response.ok) return null
+    const contentType = response.headers.get('content-type') ?? ''
+    if (!contentType.includes('json')) return null
+    const payload = (await response.json()) as unknown
+    const rows = parseMealsPayload(payload)
+    if (!rows) return null
+    const range = payload as { from?: unknown; to?: unknown }
+    const start = typeof range.from === 'string' ? range.from.slice(0, 10) : ''
+    const end = typeof range.to === 'string' ? range.to.slice(0, 10) : ''
+    return {
+      meals: rows
+        .map(mapApiMeal)
+        .filter((meal) => meal.date >= from && meal.date <= to)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+      covers: Boolean(start && end && from >= start && to <= end),
+    }
+  } catch {
+    return null
+  }
+}
+
 /**
  * 이번 주(또는 지정 기간) 급식 목록.
- * NEIS 연동에 실패하면(오프라인·주말·API 점검) 실제 최근 급식 스냅샷으로 대체합니다.
+ * 1) `/api/meals` (개발 서버·Vercel) → 2) 정적 호스팅용 `meals.json` (매일 GitHub Actions 가 갱신)
+ * → 3) 둘 다 안 되면(오프라인·API 점검) 최근 실제 NEIS 식단 스냅샷.
  */
 export async function loadMeals(from: string, to: string): Promise<MealLoadResult> {
+  let apiError: unknown = null
   try {
     return { meals: await requestMeals(from, to), live: true }
   } catch (error) {
-    return {
-      meals: fallbackMeals(from, to),
-      live: false,
-      error: error instanceof Error ? error.message : 'NEIS 급식 정보를 불러오지 못했습니다.',
-    }
+    apiError = error
+  }
+
+  const snapshot = await requestStaticMeals(from, to)
+  if (snapshot && (snapshot.covers || snapshot.meals.length > 0)) {
+    return { meals: snapshot.meals, live: true }
+  }
+
+  return {
+    meals: fallbackMeals(from, to),
+    live: false,
+    error:
+      apiError instanceof Error ? apiError.message : 'NEIS 급식 정보를 불러오지 못했습니다.',
   }
 }
 

@@ -1,6 +1,7 @@
 /* 관양중학교 스마트 학교생활 도우미 - 가벼운 앱 셸 캐시 서비스워커 */
-const CACHE = 'gwanyang-helper-v2'
-const SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']
+/* GitHub Pages 하위 경로(/gwanyang-helper/)에서도 동작하도록 상대 경로를 씁니다. */
+const CACHE = 'gwanyang-helper-v3'
+const SHELL = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,6 +27,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
+  // 다른 경로(예: 상위 사이트)의 요청은 건드리지 않습니다.
+  if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return
 
   // 문서 요청: 네트워크 우선, 실패 시 캐시된 앱 셸
   if (req.mode === 'navigate') {
@@ -33,13 +36,16 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone()
-          caches.open(CACHE).then((cache) => cache.put('/', copy))
+          caches.open(CACHE).then((cache) => cache.put('./', copy))
           return res
         })
-        .catch(() => caches.match('/').then((res) => res || Response.error())),
+        .catch(() => caches.match('./').then((res) => res || Response.error())),
     )
     return
   }
+
+  // 급식 식단(meals.json)은 매일 갱신되므로 캐시를 거치지 않고 네트워크에서 받아옵니다.
+  if (url.pathname.endsWith('/meals.json')) return
 
   // 정적 자산: 캐시 우선
   event.respondWith(

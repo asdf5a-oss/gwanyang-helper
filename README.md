@@ -145,10 +145,36 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 
 ---
 
+## 🐙 GitHub Pages 배포 (자동 급식 갱신)
+
+**https://asdf5a-oss.github.io/gwanyang-helper/** — 저장소가 Public 이고 Pages 소스가 **GitHub Actions** 로 설정되어 있으면,
+`main` 에 푸시할 때마다, 그리고 **매일 평일 아침 06:00 KST** 에 자동으로 다시 배포됩니다.
+
+1. 저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions**
+2. `.github/workflows/deploy.yml` 이 아래 순서로 실행됩니다.
+   - `npm ci` → `node scripts/fetch-meals.mjs` (NEIS 급식 → `public/meals.json`)
+   - `GITHUB_PAGES=true npm run build` (하위 경로 `/gwanyang-helper/` 기준으로 JS·CSS·manifest·sw.js 생성)
+   - `actions/deploy-pages` 로 `dist` 배포
+3. 정적 호스팅에는 `/api/meals` 서버가 없으므로, 앱은 `/api/meals` 호출이 실패하면 미리 받아 둔
+   `./meals.json` 을 읽어 **“NEIS 자동 연동”** 으로 표시합니다. (`scripts/fetch-meals.mjs` 는 지난 7일~앞으로 14일 식단을 저장)
+
+로컬에서 GitHub Pages 빌드를 확인하려면:
+
+```bash
+node scripts/fetch-meals.mjs
+GITHUB_PAGES=true npm run build
+```
+
+---
+
 ## 📁 폴더 구조
 
 ```
 gwanyang-helper/
+├─ scripts/
+│  └─ fetch-meals.mjs        # NEIS 급식 → public/meals.json (GitHub Actions 매일 06:00 KST)
+├─ .github/workflows/
+│  └─ deploy.yml             # GitHub Pages 자동 배포
 ├─ api/
 │  ├─ meals.ts               # Vercel Serverless Function — NEIS 급식 프록시(GET /api/meals)
 │  └─ _neis.ts               # NEIS 호출·정규화 공통 모듈 (개발/프리뷰 프록시와 공유)
