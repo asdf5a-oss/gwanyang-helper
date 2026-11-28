@@ -317,7 +317,7 @@ export function Layout({
             className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-forest-50 px-2.5 text-[11px] font-semibold text-forest-700 ring-1 ring-forest-100"
           >
             <IconHome width={14} height={14} />
-            <span className="hidden min-[360px]:inline">앱 설치</span>
+            <span className="hidden min-[380px]:inline">앱 설치</span>
           </button>
           <ProfileTrigger onClick={openLogin} compact />
         </div>
