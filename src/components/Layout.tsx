@@ -47,14 +47,14 @@ function ProfileTrigger({ onClick, compact }: { onClick: () => void; compact?: b
     <button
       onClick={onClick}
       className={classNames(
-        'inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-2 text-[12px] font-semibold transition sm:px-3',
         role
           ? 'bg-mint-200 text-forest-700 hover:bg-forest-100'
           : 'bg-white text-forest-700 ring-1 ring-forest-100 hover:bg-forest-50',
       )}
     >
       <span className="text-[13px] leading-none">{roleEmoji(role)}</span>
-      <span className="max-w-[92px] truncate">{label}</span>
+      <span className="max-w-[64px] truncate min-[380px]:max-w-[92px]">{label}</span>
     </button>
   )
 }
@@ -298,13 +298,15 @@ export function Layout({
       </aside>
 
       {/* ---------- 모바일 상단 헤더 ---------- */}
-      <header className="sticky top-0 z-40 border-b border-forest-100/60 bg-white/85 backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 px-4">
+      <header className="safe-top fixed inset-x-0 top-0 z-40 border-b border-forest-100/60 bg-white/85 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-3.5 sm:gap-2.5 sm:px-6">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFFDF3] p-1 shadow-sm ring-1 ring-forest-200/80">
             <img src={EMBLEM_SRC} alt="관양중학교 교표" className="h-full w-full object-contain" />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-bold leading-tight text-forest-900">관양중 도우미</p>
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <p className="truncate text-[14px] font-bold leading-tight text-forest-900">
+              관양중 스마트 도우미
+            </p>
             <p className="truncate text-[10px] text-forest-600/80">
               관양중학교 · 수행평가 · 급식 · 분실물
             </p>
@@ -312,10 +314,10 @@ export function Layout({
           <button
             onClick={() => setInstallOpen(true)}
             aria-label="앱으로 설치하기"
-            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-forest-50 px-2.5 text-[11px] font-semibold text-forest-700 ring-1 ring-forest-100"
+            className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-forest-50 px-2.5 text-[11px] font-semibold text-forest-700 ring-1 ring-forest-100"
           >
             <IconHome width={14} height={14} />
-            앱 설치
+            <span className="hidden min-[360px]:inline">앱 설치</span>
           </button>
           <ProfileTrigger onClick={openLogin} compact />
         </div>
@@ -323,7 +325,7 @@ export function Layout({
 
       {/* ---------- 본문 ---------- */}
       <div className="lg:pl-[268px]">
-        <div className="mx-auto w-full max-w-3xl px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:pb-16 lg:pt-9">
+        <div className="app-main mx-auto w-full max-w-3xl px-4 sm:px-6">
           {children}
         </div>
       </div>

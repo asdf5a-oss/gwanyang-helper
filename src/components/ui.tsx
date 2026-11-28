@@ -117,13 +117,13 @@ export function Modal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
+    <div className="safe-top fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
       <button
         aria-label="닫기"
         className="absolute inset-0 bg-forest-900/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl">
+      <div className="safe-bottom relative z-10 flex max-h-full w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:max-w-lg sm:rounded-3xl">
         {hero ? (
           <>
             <div className="relative shrink-0">
