@@ -8,6 +8,9 @@ import { useToast } from './Toast'
 
 export type TabKey = 'assessments' | 'council' | 'meals' | 'lost-found' | 'suggestions'
 
+/** 교표 이미지 — GitHub Pages 하위 경로에서도 찾을 수 있도록 배포 경로 기준으로 불러옵니다. */
+const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
+
 export const TABS: { key: TabKey; label: string; icon: typeof IconClipboard }[] = [
   { key: 'assessments', label: '수행평가', icon: IconClipboard },
   { key: 'council', label: '학생회', icon: IconMegaphone },
@@ -196,7 +199,7 @@ export function Layout({
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF3] p-1.5 shadow-lg shadow-black/25 ring-1 ring-ginkgo-300/50">
               <img
-                src="/icons/kwanyang-emblem.png"
+                src={EMBLEM_SRC}
                 alt="관양중학교 교표"
                 className="h-full w-full object-contain"
               />
@@ -270,7 +273,7 @@ export function Layout({
       <header className="sticky top-0 z-40 border-b border-forest-100/60 bg-white/85 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 px-4">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFFDF3] p-1 shadow-sm ring-1 ring-forest-200/80">
-            <img src="/icons/kwanyang-emblem.png" alt="관양중학교 교표" className="h-full w-full object-contain" />
+            <img src={EMBLEM_SRC} alt="관양중학교 교표" className="h-full w-full object-contain" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-bold leading-tight text-forest-900">관양중 도우미</p>

@@ -223,6 +223,8 @@ function fallbackMeals(from: string, to: string): Meal[] {
 /* ------------------------------------------------------------------ */
 
 const REQUEST_TIMEOUT_MS = 8000
+/** 정적 meals.json 은 느린 학교 네트워크에서도 받을 수 있게 더 기다립니다. */
+const STATIC_REQUEST_TIMEOUT_MS = 15000
 
 /** 배포된 정적 급식 파일 (`/api/meals` 를 쓸 수 없는 정적 호스팅용, 매일 GitHub Actions 가 갱신) */
 const STATIC_MEALS_URL = `${import.meta.env.BASE_URL}meals.json`
@@ -271,7 +273,7 @@ async function requestStaticMeals(from: string, to: string): Promise<StaticMeals
     const response = await fetch(STATIC_MEALS_URL, {
       headers: { accept: 'application/json' },
       cache: 'no-cache',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(STATIC_REQUEST_TIMEOUT_MS),
     })
     if (!response.ok) return null
     const contentType = response.headers.get('content-type') ?? ''
