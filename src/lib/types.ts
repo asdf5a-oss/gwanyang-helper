@@ -4,18 +4,21 @@ export const GRADES: Grade[] = [1, 2, 3]
 
 export const SUBJECTS = [
   '국어',
-  '영어',
-  '수학',
-  '사회',
-  '과학',
-  '역사',
   '도덕',
-  '기술가정',
+  '사회',
+  '역사',
+  '수학',
+  '과학',
+  '기술·가정',
   '정보',
   '체육',
   '음악',
   '미술',
+  '영어',
   '한문',
+  '생활 중국어',
+  '미래사회와 진로',
+  '진로와 직업',
 ] as const
 
 export type Subject = (typeof SUBJECTS)[number]

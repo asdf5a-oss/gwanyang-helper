@@ -30,7 +30,7 @@ export interface DDayInfo {
 
 export function ddayInfo(endDate: string): DDayInfo {
   const diff = daysUntil(endDate)
-  if (diff < 0) return { label: '마감', tone: 'closed' }
+  if (diff < 0) return { label: '완료', tone: 'closed' }
   if (diff === 0) return { label: 'D-DAY', tone: 'urgent' }
   if (diff <= 3) return { label: `D-${diff}`, tone: 'urgent' }
   if (diff <= 7) return { label: `D-${diff}`, tone: 'soon' }

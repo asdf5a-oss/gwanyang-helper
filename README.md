@@ -8,17 +8,30 @@ Supabase를 연결하지 않아도 **관양중학교 예시 데이터로 바로 
 | 수행평가 (홈) | 분실물 |
 | --- | --- |
 | ![수행평가 화면](docs/preview-assessments.png) | ![분실물 화면](docs/preview-lost-found.png) |
-| **급식·투표 (NEIS 자동 연동)** | **급식 투표 완료 (기기당 1표)** |
-| ![급식·투표 화면](docs/preview-meals.png) | ![급식 투표 완료](docs/preview-meals-voted.png) |
+| **수행평가 + 우리 반 시간표·D-Day** | **급식·투표 (NEIS 자동 연동)** |
+| ![시간표·D-Day](docs/preview-timetable.png) | ![급식·투표 화면](docs/preview-meals.png) |
+| **급식 투표 완료 (기기당 1표)** | **모바일 수행평가 화면** |
+| ![급식 투표 완료](docs/preview-meals-voted.png) | ![모바일](docs/preview-timetable-mobile.png) |
 
 ---
 
 ## ✨ 주요 기능
 
 ### ① 수행평가 (기본 홈)
-- 1·2·3학년 필터 + 과목 필터(국어·영어·수학·사회·과학·역사·도덕·기술가정·정보·체육·음악·미술·한문) + 검색
+- 1·2·3학년 필터 + **선택한 학년의 실제 편성 교과목 필터** + 검색
 - 카드: 학년·과목 배지, 제목, 평가 내용/기준, 평가 기간, **D-day 자동 계산 배지**, 참고자료(링크/파일)
 - **선생님 모드(PIN)**: 수행평가 등록·수정·삭제, 링크 추가, 파일 업로드(Supabase Storage)
+
+#### 🔔 학년·반별 NEIS 시간표 연동 · 수행평가 D-Day 알림 (NEW)
+- **내 학년·반 설정** — 1·2·3학년과 1반~해당 학년 실제 반 수(NEIS `classInfo`)를 고르면 `localStorage`에 저장되어 다음에 열어도 그대로
+- **주간 시간표** — `public/timetable.json`(매일 06:00 KST 자동 갱신)에서 이번 주·다음 주 시간표를 교시별 표로 표시, 오늘 수업 요약
+  - 창의적 체험활동(자율·동아리·진로활동)은 흐리게 구분
+- **수행평가 ↔ 시간표 매칭** — 수행평가 과목과 마감일(실시일)이 우리 반 시간표 과목과 같으면
+  - 시간표 칸에 `오늘 수행!` / `수행 D-1` 배지
+  - 카드에 `우리 반 시간표: 4교시 음악`처럼 **요일·교시 자동 안내** (주말·수업 없는 날은 별도 안내)
+- **앱 알림** — 🔔 패널에서 권한 상태 확인, `알림 켜기`(허용 시 테스트 알림 1회), 시점 체크(`D-3`·`D-1`·`당일`), 같은 날 중복 발송 방지, 앱 실행·포그라운드 복귀 시 자동 점검(`showNotification` → `new Notification` 폴백)
+- **폰 캘린더 알림(.ics)** — 카드의 `📅 폰 캘린더 알림 추가`로 기본 캘린더에 등록(전날 20:00 + 당일 07:30 알람). 정적 웹앱이 꺼져 있을 때를 대비한 확실한 방법
+- **앱으로 설치하기** — 사이드바·모바일에 `📱 앱으로 설치하기` 버튼, iOS Safari(공유 → 홈 화면에 추가)·Android Chrome(메뉴 → 앱 설치) 2단계 안내 모달
 
 ### ② 학생회
 - 학생회 활동·행사·공지를 `예정 / 진행 중 / 완료` 상태 배지로 제공
@@ -96,6 +109,8 @@ cp .env.example .env
 
 ### 데모 데이터
 - 처음 실행하면 관양중학교 예시 수행평가 10건, 학생회 소식 4건, 분실물 4건, 건의 3건, 이번 주 급식 만족도 투표, 희망 메뉴 6건이 자동 생성됩니다.
+- 예시 수행평가는 **오늘 기준 D-DAY·D-1·D-3·D-5**가 보이도록 날짜가 잡혀 있고, 학년별 시간표에 실제로 있는 과목끼리 매칭됩니다.
+- 시간표·알림 기능이 추가되며 저장 키가 `assessments:v2`, `my-class:v1`, `notify-settings:v1`로 바뀌었습니다(예전 데모 수행평가는 새 예시로 다시 생성).
 - 관리자 모드 → **데모 데이터 초기화** 로 예시 상태로 되돌릴 수 있습니다.
 - 데이터는 브라우저 `localStorage`에 저장되므로 기기·브라우저마다 별도입니다.
 
@@ -152,11 +167,14 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 
 1. 저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions**
 2. `.github/workflows/deploy.yml` 이 아래 순서로 실행됩니다.
-   - `npm ci` → `node scripts/fetch-meals.mjs` (NEIS 급식 → `public/meals.json`)
+   - `npm ci` → `node scripts/fetch-meals.mjs` (NEIS 급식 → `public/meals.json`, 시간표 → `public/timetable.json`)
    - `GITHUB_PAGES=true npm run build` (하위 경로 `/gwanyang-helper/` 기준으로 JS·CSS·manifest·sw.js 생성)
    - `actions/deploy-pages` 로 `dist` 배포
 3. 정적 호스팅에는 `/api/meals` 서버가 없으므로, 앱은 `/api/meals` 호출이 실패하면 미리 받아 둔
    `./meals.json` 을 읽어 **“NEIS 자동 연동”** 으로 표시합니다. (`scripts/fetch-meals.mjs` 는 지난 7일~앞으로 14일 식단을 저장)
+4. 시간표는 같은 실행에서 `./timetable.json` 으로 저장됩니다. 이번 주·다음 주 월~금, 1~3학년 전체 반의 교시별 과목과
+   학년별 실제 편성 교과목(`subjectsByGrade`)이 들어가고, 앱은 이 파일로 시간표·수행평가 매칭을 계산합니다.
+   NEIS 가 한 번에 일부 교시만 돌려줄 때는 `PERIO` 로 남은 교시를 이어서 확인하고, 조회에 실패하면 기존 파일을 그대로 유지합니다.
 
 로컬에서 GitHub Pages 빌드를 확인하려면:
 
@@ -172,7 +190,7 @@ GITHUB_PAGES=true npm run build
 ```
 gwanyang-helper/
 ├─ scripts/
-│  └─ fetch-meals.mjs        # NEIS 급식 → public/meals.json (GitHub Actions 매일 06:00 KST)
+│  └─ fetch-meals.mjs        # NEIS 급식 → public/meals.json, 시간표 → public/timetable.json (매일 06:00 KST)
 ├─ .github/workflows/
 │  └─ deploy.yml             # GitHub Pages 자동 배포
 ├─ api/
@@ -180,12 +198,14 @@ gwanyang-helper/
 │  └─ _neis.ts               # NEIS 호출·정규화 공통 모듈 (개발/프리뷰 프록시와 공유)
 ├─ public/
 │  ├─ manifest.json          # PWA 매니페스트
-│  ├─ sw.js                  # 서비스워커(앱 셸 캐시)
+│  ├─ sw.js                  # 서비스워커(앱 셸 캐시 + 알림 클릭 처리)
+│  ├─ meals.json             # NEIS 급식 스냅샷 (Actions 자동 갱신)
+│  ├─ timetable.json         # 학년·반별 주간 시간표 + 학년별 교과목 (Actions 자동 갱신)
 │  └─ icons/                 # 192·512·maskable·apple-touch 아이콘
 ├─ src/
 │  ├─ App.tsx                # 해시 라우팅 + 5개 탭
 │  ├─ components/
-│  │  ├─ Layout.tsx          # 하단 탭(5개) / 데스크톱 사이드바 / 관리자 인증
+│  │  ├─ Layout.tsx          # 하단 탭(5개) / 데스크톱 사이드바 / 관리자 인증 / 앱 설치 안내
 │  │  ├─ ui.tsx              # 배지·버튼·모달·폼 요소
 │  │  ├─ Toast.tsx
 │  │  └─ icons.tsx
@@ -195,11 +215,13 @@ gwanyang-helper/
 │  │  ├─ files.ts            # 파일 업로드·압축·미리보기
 │  │  ├─ auth.tsx            # 선생님/학생회 PIN 인증
 │  │  ├─ meals.ts            # NEIS 급식 호출·파싱·주간 계산·오프라인 저장분
+│  │  ├─ timetable.ts        # timetable.json 로드·내 학년·반·주간 교시·과목 매칭
+│  │  ├─ notify.ts           # D-Day 알림(권한·설정·중복 방지)·.ics 생성
 │  │  ├─ seed.ts             # 관양중학교 예시 데이터
 │  │  ├─ types.ts
 │  │  └─ utils.ts            # D-day, 날짜 포맷
 │  └─ pages/
-│     ├─ Assessments.tsx     # ① 수행평가
+│     ├─ Assessments.tsx     # ① 수행평가 + 우리 반 시간표·D-Day 알림
 │     ├─ Council.tsx         # ② 학생회
 │     ├─ Meals.tsx           # ③ 급식·투표
 │     ├─ LostFound.tsx       # ④ 분실물
@@ -211,6 +233,22 @@ gwanyang-helper/
 ---
 
 ## 🧪 검증 결과
+
+### 학년·반별 시간표 · 수행평가 D-Day 알림 (2026-11-28)
+- `node scripts/fetch-meals.mjs` → `public/timetable.json` 생성: 2주(11/23~27, 11/30~12/4) × 11개 반 × 5일, 학년별 교과목 1학년 11 · 2학년 11 · 3학년 10과목
+- `GITHUB_PAGES=true npm run build` → 오류 0
+- 로컬 서버(빌드 결과)에서 헤드리스 Chromium으로 31개 항목 확인(전부 통과):
+  - 학년·반 선택(1-1 → 2-3 전환, 새로고침 후 유지), 반 목록이 NEIS 학급 수(1학년 3반·2·3학년 4반)와 일치
+  - 주간 시간표가 실제 NEIS 교과목(기술·가정·미래사회와 진로 등)으로 표시, 기본 주 = 다음 주(11.30~12.4)
+  - 수행평가 배지가 **실제 수업 요일·교시에만** 표시(12/1(화) 4교시 음악 D-3, 12/3(목) 6교시 과학 D-5)
+  - 카드 안내 `우리 반 시간표: 4교시 음악`, 주말 수행평가는 `주말이라 이 날은 수업이 없어요`
+  - 과목 필터·등록 폼 과목이 학년별 실제 교과목(1학년: 미래사회와 진로 포함, 정보 없음 / 2학년: 정보·역사·미술 포함)
+  - `.ics` 다운로드 → `BEGIN:VEVENT`, `TRIGGER:-PT11H30M`(전날 20:00), `TRIGGER:PT0M`(당일 07:30), `DTSTART;TZID=Asia/Seoul:…T073000`
+  - 알림 켜기 → 테스트 알림 1회, D-3 수행평가 알림 발송(`🔔 3일 뒤 수행평가 · 음악 / 1-1반 시간표: 4교시 음악`), 같은 날 중복 없음
+  - 앱 설치 모달(iOS·Android 2단계), 콘솔 오류 0
+- 스크린샷: `downloads/gwanyang-helper-timetable-dday.png`(데스크톱 전체), `downloads/gwanyang-helper-timetable-dday-mobile.png`(390px)
+
+### 급식·투표 (이전)
 
 - `npm install` → 성공 (141 packages)
 - `npm run build` → 성공 (`tsc -b && vite build`, 오류 0)

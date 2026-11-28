@@ -35,7 +35,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '교과서 2단원에 수록된 시 중 한 편을 골라 2분 내외로 낭송합니다. 시의 정서와 화자의 태도를 살려 읽는 것이 핵심이며, 낭송 후 시를 고른 이유를 한 문단으로 제출합니다. 평가 기준: 내용 이해 40%, 표현력 40%, 태도 20%.',
       startDate: shift(-2),
-      endDate: shift(3),
+      endDate: shift(0),
       teacher: '국어과 김선생',
       attachments: [
         { name: '시 낭송 평가 기준표', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -50,7 +50,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '실생활에서 찾을 수 있는 상태 변화(예: 아이스크림이 녹는 과정, 김 서림)를 하나 골라 관찰하고 보고서로 정리합니다. 관찰 기록, 원인 분석, 에너지 출입 설명이 들어가야 하며 모눈 종이 1장 분량입니다.',
       startDate: shift(-5),
-      endDate: shift(8),
+      endDate: shift(5),
       teacher: '과학과 박선생',
       attachments: [
         { name: '탐구 보고서 양식', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -64,8 +64,8 @@ export function seedAssessments(): Assessment[] {
       title: 'English Speaking Test (Unit 5–6)',
       content:
         '교과서 5–6단원의 표현을 활용해 “나의 꿈 직업 소개”를 2분간 발표합니다. 발음과 유창성, 문법 정확성, 태도로 평가하며 발표 대본은 당일 제출합니다.',
-      startDate: shift(1),
-      endDate: shift(4),
+      startDate: shift(0),
+      endDate: shift(2),
       teacher: '영어과 이선생',
       attachments: [
         { name: '발표 주제 안내', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -80,7 +80,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '모둠별로 생활 속에서 일차함수로 표현할 수 있는 상황을 찾아 그래프로 나타내고 5분간 발표합니다. 모둠 활동지와 발표 자료를 함께 제출하며, 수학적 정당성 50%, 발표 30%, 협력 20%.',
       startDate: shift(0),
-      endDate: shift(6),
+      endDate: shift(3),
       teacher: '수학과 최선생',
       attachments: [
         { name: '모둠 활동지', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -95,7 +95,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '안양·과천 지역의 역사 유적 한 곳을 답사하고 사진과 함께 보고서를 작성합니다. 답사 동기, 유적의 역사적 의미, 느낀 점을 A4 2장 이내로 정리합니다.',
       startDate: shift(-10),
-      endDate: shift(-2),
+      endDate: shift(-4),
       teacher: '역사과 정선생',
       attachments: [],
       createdAt: stamp(-16),
@@ -108,7 +108,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '주어진 쟁점에 대해 자신의 입장을 정하고, 근거를 두 가지 이상 들어 800자 논설문을 씁니다. 논리적 구조 40%, 근거의 타당성 40%, 표현 20%.',
       startDate: shift(-3),
-      endDate: shift(2),
+      endDate: shift(1),
       teacher: '국어과 김선생',
       attachments: [
         { name: '논설문 개요 작성 예시', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -123,7 +123,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '우리 학교나 지역의 사회 문제를 하나 선정해 원인·영향·해결 방안을 담은 프로젝트 결과물(PPT 6장 이내)을 만들고 발표합니다. 발표는 모둠별 7분.',
       startDate: shift(-1),
-      endDate: shift(9),
+      endDate: shift(6),
       teacher: '사회과 한선생',
       attachments: [],
       createdAt: stamp(-5),
@@ -136,7 +136,7 @@ export function seedAssessments(): Assessment[] {
       content:
         '직렬·병렬 회로 실험 후 전류와 전압의 관계를 정리합니다. 실험 과정, 결과 표, 오차 원인 분석을 포함해 A4 2장으로 제출합니다.',
       startDate: shift(-4),
-      endDate: shift(1),
+      endDate: shift(2),
       teacher: '과학과 박선생',
       attachments: [
         { name: '실험 보고서 예시', url: 'https://www.gwanyang.ms.kr', kind: 'link' },
@@ -150,8 +150,8 @@ export function seedAssessments(): Assessment[] {
       title: '리코더 연주 실기',
       content:
         '수업 시간에 배운 곡 중 한 곡을 리코더로 연주합니다. 순간 연주가 아닌 녹음 제출도 가능하며, 음정과 박자, 자세를 평가합니다.',
-      startDate: shift(4),
-      endDate: shift(9),
+      startDate: shift(1),
+      endDate: shift(3),
       teacher: '음악과 오선생',
       attachments: [],
       createdAt: stamp(-3),
@@ -159,13 +159,13 @@ export function seedAssessments(): Assessment[] {
     {
       id: uid(),
       grade: 2,
-      subject: '기술가정',
+      subject: '기술·가정',
       title: '친환경 생활용품 만들기',
       content:
         '재활용 소재로 생활용품을 제작하고 제작 과정 사진과 사용 후기를 담은 보고서를 제출합니다. 창의성, 완성도, 실용성을 평가합니다.',
-      startDate: shift(2),
-      endDate: shift(12),
-      teacher: '기술가정과 서선생',
+      startDate: shift(0),
+      endDate: shift(2),
+      teacher: '기술·가정과 서선생',
       attachments: [],
       createdAt: stamp(-2),
     },

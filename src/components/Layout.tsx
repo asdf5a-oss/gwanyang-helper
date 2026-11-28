@@ -2,7 +2,17 @@ import { useState, type ReactNode } from 'react'
 import { roleLabel, useAuth } from '../lib/auth'
 import { dataMode, resetDemoData } from '../lib/db'
 import { classNames } from '../lib/utils'
-import { IconBox, IconClipboard, IconMail, IconMeal, IconMegaphone, IconShield, IconInfo } from './icons'
+import {
+  IconBox,
+  IconCheck,
+  IconClipboard,
+  IconHome,
+  IconInfo,
+  IconMail,
+  IconMeal,
+  IconMegaphone,
+  IconShield,
+} from './icons'
 import { Badge, Button, Field, Modal, TextInput } from './ui'
 import { useToast } from './Toast'
 
@@ -158,8 +168,7 @@ function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () => void
   )
 }
 
-function AdminTrigger({ onClick, className }: { onClick: () => void; className?: string }) {
-  const { role } = useAuth()
+function AdminTrigger({ onClick, className }: { onClick: () => void; className?: string }) {  const { role } = useAuth()
   return (
     <button
       onClick={onClick}
@@ -177,6 +186,111 @@ function AdminTrigger({ onClick, className }: { onClick: () => void; className?:
   )
 }
 
+/* ------------------------- 홈 화면 앱 설치 안내 ------------------------- */
+
+function usesStandaloneMode(): boolean {
+  if (typeof window === 'undefined') return false
+  const nav = navigator as Navigator & { standalone?: boolean }
+  return window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true
+}
+
+function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  )
+}
+
+function InstallGuideModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const standalone = usesStandaloneMode()
+  const ios = isIOSDevice()
+
+  const guides = [
+    {
+      key: 'ios',
+      title: '아이폰 · 아이패드',
+      badge: 'Safari',
+      steps: ['아래쪽 공유 버튼(□↑)을 누릅니다.', '목록에서 「홈 화면에 추가」를 고릅니다.', '오른쪽 위 「추가」를 누르면 끝!'],
+    },
+    {
+      key: 'android',
+      title: '안드로이드',
+      badge: 'Chrome',
+      steps: ['오른쪽 위 ⋮ 메뉴를 누릅니다.', '「앱 설치」 또는 「홈 화면에 추가」를 고릅니다.', '「설치」를 누르면 끝!'],
+    },
+  ]
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="📱 앱으로 설치하기"
+      description="홈 화면에 추가하면 주소창 없이 앱처럼 열려요."
+      footer={
+        <Button size="sm" onClick={onClose}>
+          확인
+        </Button>
+      }
+    >
+      <div className="space-y-3">
+        {standalone ? (
+          <div className="flex items-center gap-2 rounded-2xl bg-mint-100 px-3.5 py-3 text-[12px] font-semibold text-forest-800">
+            <IconCheck width={16} height={16} />
+            지금 이미 앱으로 열려 있어요. 홈 화면 아이콘으로 잘 설치되었습니다.
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-forest-50 px-3.5 py-3 text-[11.5px] leading-relaxed text-forest-700">
+            홈 화면에 추가하면 <b>알림</b>과 <b>오프라인 실행</b>이 더 잘 동작해요.
+          </div>
+        )}
+
+        {guides.map((guide) => {
+          const highlighted = (guide.key === 'ios' && ios) || (guide.key === 'android' && !ios)
+          return (
+            <div
+              key={guide.key}
+              className={classNames(
+                'rounded-2xl border p-3.5',
+                highlighted ? 'border-forest-300 bg-white ring-1 ring-forest-100' : 'border-slate-200 bg-white',
+              )}
+            >
+              <div className="flex items-center gap-2">
+                <p className="text-[13px] font-bold text-forest-900">{guide.title}</p>
+                <Badge tone={highlighted ? 'green' : 'gray'}>{guide.badge}</Badge>
+                {highlighted && <span className="text-[10.5px] font-semibold text-forest-500">이 기기</span>}
+              </div>
+              <ol className="mt-2 space-y-1.5">
+                {guide.steps.map((step, index) => (
+                  <li key={step} className="flex items-start gap-2 text-[12px] leading-relaxed text-slate-600">
+                    <span
+                      className={classNames(
+                        'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                        highlighted ? 'bg-forest-700 text-white' : 'bg-slate-100 text-slate-500',
+                      )}
+                    >
+                      {index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )
+        })}
+
+        <div className="flex items-start gap-2 rounded-2xl bg-slate-50 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
+          <IconInfo width={15} height={15} className="mt-0.5 shrink-0" />
+          <p>
+            PC에서는 크롬·엣지 주소창 오른쪽의 <b>설치 아이콘</b>을 누르면 됩니다. 앱으로 설치해도
+            로그인 없이 같은 데이터를 보여 줘요.
+          </p>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
 export function Layout({
   tab,
   onNavigate,
@@ -187,6 +301,7 @@ export function Layout({
   children: ReactNode
 }) {
   const [adminOpen, setAdminOpen] = useState(false)
+  const [installOpen, setInstallOpen] = useState(false)
   const { role } = useAuth()
 
   return (
@@ -257,6 +372,13 @@ export function Layout({
             </p>
           </div>
           <button
+            onClick={() => setInstallOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/15"
+          >
+            <IconHome width={16} height={16} />
+            📱 앱으로 설치하기
+          </button>
+          <button
             onClick={() => setAdminOpen(true)}
             className={classNames(
               'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-semibold transition',
@@ -281,6 +403,14 @@ export function Layout({
               관양중학교 · 수행평가 · 급식 · 분실물
             </p>
           </div>
+          <button
+            onClick={() => setInstallOpen(true)}
+            aria-label="앱으로 설치하기"
+            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-forest-50 px-2.5 text-[11px] font-semibold text-forest-700 ring-1 ring-forest-100"
+          >
+            <IconHome width={14} height={14} />
+            앱 설치
+          </button>
           <AdminTrigger onClick={() => setAdminOpen(true)} />
         </div>
       </header>
@@ -328,6 +458,7 @@ export function Layout({
       </nav>
 
       <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
+      <InstallGuideModal open={installOpen} onClose={() => setInstallOpen(false)} />
     </div>
   )
 }

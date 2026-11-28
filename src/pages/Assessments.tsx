@@ -4,19 +4,42 @@ import { deleteAssessment, listAssessments, saveAssessment } from '../lib/db'
 import { fileSummary, uploadFile } from '../lib/files'
 import {
   GRADES,
-  SUBJECTS,
   type Assessment,
   type Attachment,
   type Grade,
 } from '../lib/types'
+import { classNames, ddayInfo, formatPeriod, todayISO, todayLabel } from '../lib/utils'
 import {
-  classNames,
-  ddayInfo,
-  formatPeriod,
-  todayISO,
-  todayLabel,
-} from '../lib/utils'
+  classNumbersOf,
+  defaultWeekIndex,
+  dayIndex,
+  formatWeekRange,
+  hasTimetableFor,
+  loadMyClass,
+  loadTimetable,
+  mergeSubjects,
+  periodsMatchingSubject,
+  saveMyClass,
+  subjectsForGrade,
+  weekRelationLabel,
+  weekdayLabel,
+  type MyClass,
+  type TimetableData,
+} from '../lib/timetable'
 import {
+  downloadAssessmentICS,
+  loadNotifySettings,
+  notifyPermission,
+  requestNotifyPermission,
+  runDdayNotifications,
+  saveNotifySettings,
+  showTestNotification,
+  type DdayCandidate,
+  type NotifySettings,
+  type NotifySlot,
+} from '../lib/notify'
+import {
+  IconBell,
   IconCalendar,
   IconCheck,
   IconClipboard,
@@ -44,6 +67,9 @@ import {
 } from '../components/ui'
 
 const ACCEPT = '.pdf,.hwp,.hwpx,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg'
+
+/** 창의적 체험활동 — 시간표에는 보이지만 수행평가 과목은 아닙니다. */
+const ACTIVITY_RE = /(자율|동아리|진로활동|봉사|창체)/
 
 function DdayBadge({ endDate }: { endDate: string }) {
   const info = ddayInfo(endDate)
@@ -85,16 +111,389 @@ function AttachmentChip({ attachment }: { attachment: Attachment }) {
   )
 }
 
+/* ----------------------------- 내 학년·반 ----------------------------- */
+
+function ClassPicker({
+  timetable,
+  myClass,
+  onChange,
+}: {
+  timetable: TimetableData | null
+  myClass: MyClass
+  onChange: (next: MyClass) => void
+}) {
+  const classNumbers = classNumbersOf(timetable, myClass.grade)
+
+  return (
+    <div className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-bold text-forest-900">내 학년 · 반</p>
+        <span className="text-[11px] text-slate-400">
+          {timetable ? 'NEIS 시간표 자동 연동' : '시간표 확인 중…'}
+        </span>
+      </div>
+
+      <div className="mt-2 flex gap-1.5">
+        {GRADES.map((grade) => (
+          <Chip
+            key={grade}
+            active={myClass.grade === grade}
+            onClick={() => {
+              const numbers = classNumbersOf(timetable, grade)
+              onChange({
+                grade,
+                classNo: numbers.includes(myClass.classNo) ? myClass.classNo : numbers[0],
+              })
+            }}
+          >
+            {grade}학년
+          </Chip>
+        ))}
+      </div>
+
+      <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-0.5">
+        {classNumbers.map((classNo) => (
+          <Chip
+            key={classNo}
+            active={myClass.classNo === classNo}
+            onClick={() => onChange({ grade: myClass.grade, classNo })}
+          >
+            {classNo}반
+          </Chip>
+        ))}
+      </div>
+
+      <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+        고른 학년·반은 이 기기에 저장돼 다음에 열어도 그대로예요.
+      </p>
+    </div>
+  )
+}
+
+/* ----------------------------- 주간 시간표 ---------------------------- */
+
+function ClassTimetable({
+  timetable,
+  myClass,
+  weekIndex,
+  onWeekIndex,
+  items,
+}: {
+  timetable: TimetableData | null
+  myClass: MyClass
+  weekIndex: number
+  onWeekIndex: (next: number) => void
+  items: Assessment[]
+}) {
+  const week = timetable?.weeks[weekIndex]
+  const today = todayISO()
+
+  const assessmentCells = useMemo(() => {
+    const map = new Map<string, Assessment[]>()
+    if (!week || !timetable) return map
+    for (const item of items) {
+      if (item.grade !== myClass.grade) continue
+      if (!week.days.includes(item.endDate)) continue
+      const matches = periodsMatchingSubject(
+        timetable,
+        myClass.grade,
+        myClass.classNo,
+        item.endDate,
+        item.subject,
+      )
+      for (const match of matches) {
+        const key = `${item.endDate}-${match.period}`
+        map.set(key, [...(map.get(key) ?? []), item])
+      }
+    }
+    return map
+  }, [items, myClass, timetable, week])
+
+  if (!timetable || !week) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-8 text-center text-[12.5px] leading-relaxed text-slate-500">
+        NEIS 시간표를 아직 불러오지 못했어요.
+        <br />
+        잠시 뒤 다시 열어 주세요.
+      </div>
+    )
+  }
+
+  const rows = week.classes[`${myClass.grade}-${myClass.classNo}`] ?? []
+  const periodCount = Math.max(
+    1,
+    timetable.periodCount ?? 7,
+    ...rows.map((day) => (Array.isArray(day) ? day.length : 0)),
+  )
+  const todayIndex = dayIndex(today)
+  const todayInWeek = week.days.includes(today)
+
+  return (
+    <div className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-[13px] font-bold text-forest-900">
+            {myClass.grade}학년 {myClass.classNo}반 시간표
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            {weekRelationLabel(week.monday)} · {formatWeekRange(week.monday)}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onWeekIndex(Math.max(0, weekIndex - 1))}
+            disabled={weekIndex <= 0}
+            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50 disabled:opacity-40"
+          >
+            이전 주
+          </button>
+          <button
+            onClick={() => onWeekIndex(Math.min(timetable.weeks.length - 1, weekIndex + 1))}
+            disabled={weekIndex >= timetable.weeks.length - 1}
+            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50 disabled:opacity-40"
+          >
+            다음 주
+          </button>
+        </div>
+      </div>
+
+      {todayInWeek && todayIndex >= 0 && (
+        <div className="mt-2.5 rounded-xl bg-mint-100 px-3 py-2 text-[11.5px] leading-relaxed text-forest-800">
+          <span className="font-bold">오늘 {weekdayLabel(today)}</span>{' '}
+          {(() => {
+            const todayPeriods = (rows[todayIndex] ?? [])
+              .map((subject, index) => ({ subject, index }))
+              .filter((cell) => cell.subject)
+            if (todayPeriods.length === 0) return '— 수업이 없습니다.'
+            return todayPeriods.map((cell) => `${cell.index + 1}교시 ${cell.subject}`).join(' · ')
+          })()}
+        </div>
+      )}
+
+      <div className="mt-2.5 overflow-x-auto">
+        <table className="w-full min-w-[430px] border-separate border-spacing-0 text-[11.5px]">
+          <thead>
+            <tr>
+              <th className="w-10 pb-1.5 text-[10.5px] font-semibold text-slate-400">교시</th>
+              {week.days.map((day) => (
+                <th
+                  key={day}
+                  className={classNames(
+                    'pb-1.5 text-center text-[10.5px] font-semibold',
+                    day === today ? 'text-forest-700' : 'text-slate-400',
+                  )}
+                >
+                  {weekdayLabel(day)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: periodCount }, (_, index) => {
+              const period = index + 1
+              return (
+                <tr key={period}>
+                  <th className="py-0.5 pr-1 text-[10.5px] font-semibold text-slate-400">{period}</th>
+                  {week.days.map((day) => {
+                    const dayIdx = week.days.indexOf(day)
+                    const subject = rows[dayIdx]?.[index] ?? null
+                    const cells = assessmentCells.get(`${day}-${period}`) ?? []
+                    const isToday = day === today
+                    return (
+                      <td key={`${day}-${period}`} className="p-0.5">
+                        <div
+                          className={classNames(
+                            'min-h-[46px] rounded-lg px-1 py-1.5 text-center leading-tight transition',
+                            subject ? 'bg-slate-50 text-forest-900' : 'bg-white text-slate-300',
+                            isToday && 'bg-mint-100 ring-1 ring-forest-200',
+                          )}
+                        >
+                          <span
+                            className={classNames(
+                              'block truncate text-[11px] font-semibold',
+                              subject && ACTIVITY_RE.test(subject) && 'text-slate-400',
+                            )}
+                            title={subject ?? ''}
+                          >
+                            {subject ?? '—'}
+                          </span>
+                          {cells.map((item) => {
+                            const diff = ddayInfo(item.endDate)
+                            return (
+                              <span
+                                key={item.id}
+                                className={classNames(
+                                  'mt-1 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none',
+                                  diff.label === 'D-DAY'
+                                    ? 'bg-rose-600 text-white'
+                                    : diff.tone === 'urgent'
+                                      ? 'bg-rose-100 text-rose-700'
+                                      : 'bg-ginkgo-100 text-ginkgo-700',
+                                )}
+                              >
+                                {diff.label === 'D-DAY' ? '오늘 수행!' : `수행 ${diff.label}`}
+                              </span>
+                            )
+                          })}
+                        </div>
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-400">
+        <span className="inline-flex items-center gap-1">
+          <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+            오늘 수행!
+          </span>
+          수행평가 당일
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700">
+            수행 D-1
+          </span>
+          수행평가 과목 수업
+        </span>
+        <span className="md:hidden">· 표는 좌우로 넘겨 볼 수 있어요</span>
+      </p>
+    </div>
+  )
+}
+
+/* --------------------------- 알림 설정 패널 --------------------------- */
+
+function NotifyPanel({
+  settings,
+  onChange,
+  permission,
+  onRequest,
+  onTest,
+}: {
+  settings: NotifySettings
+  onChange: (next: NotifySettings) => void
+  permission: NotificationPermission | 'unsupported'
+  onRequest: () => void
+  onTest: () => void
+}) {
+  const slotItems: { key: NotifySlot; label: string; hint: string }[] = [
+    { key: 'd3', label: 'D-3', hint: '3일 전' },
+    { key: 'd1', label: 'D-1', hint: '하루 전' },
+    { key: 'day', label: '당일', hint: '아침' },
+  ]
+
+  const permissionText =
+    permission === 'unsupported'
+      ? '이 브라우저는 앱 알림을 지원하지 않아요.'
+      : permission === 'granted'
+        ? settings.enabled
+          ? '알림이 켜져 있어요.'
+          : '알림 권한은 허용됐지만 꺼져 있어요.'
+        : permission === 'denied'
+          ? '알림이 차단되어 있어요. 브라우저 설정에서 알림을 허용해 주세요.'
+          : '아직 알림을 켜지 않았어요.'
+
+  return (
+    <section className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100">
+      <div className="flex items-start gap-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint-100 text-forest-600">
+          <IconBell width={18} height={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13.5px] font-bold text-forest-900">🔔 수행평가 D-Day 알림</p>
+          <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{permissionText}</p>
+        </div>
+        <div className="shrink-0">
+          {permission === 'granted' ? (
+            <Button variant={settings.enabled ? 'soft' : 'primary'} size="sm" onClick={onTest}>
+              {settings.enabled ? '테스트 알림' : '알림 켜기'}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={onRequest}
+              disabled={permission === 'unsupported'}
+            >
+              알림 켜기
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {slotItems.map((slot) => {
+          const active = settings.enabled && settings.slots[slot.key]
+          return (
+            <button
+              key={slot.key}
+              onClick={() =>
+                onChange({
+                  ...settings,
+                  enabled: true,
+                  slots: { ...settings.slots, [slot.key]: !settings.slots[slot.key] },
+                })
+              }
+              className={classNames(
+                'rounded-xl border px-2 py-2 text-center transition',
+                active
+                  ? 'border-forest-300 bg-mint-100 text-forest-800'
+                  : 'border-slate-200 bg-white text-slate-500 hover:border-forest-200',
+              )}
+            >
+              <span className="flex items-center justify-center gap-1 text-[12px] font-bold">
+                <span
+                  className={classNames(
+                    'flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border',
+                    active ? 'border-forest-500 bg-forest-500 text-white' : 'border-slate-300',
+                  )}
+                >
+                  {active && <IconCheck width={10} height={10} strokeWidth={8} />}
+                </span>
+                {slot.label}
+              </span>
+              <span className="mt-0.5 block text-[10px] text-slate-400">{slot.hint}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <p className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-[10.5px] leading-relaxed text-slate-500">
+        앱을 완전히 꺼 두면 알림이 오지 않을 수 있어요. 그럴 땐 카드의{' '}
+        <b className="text-forest-700">📅 폰 캘린더 알림 추가</b>를 눌러 아이폰·안드로이드 기본
+        캘린더에 넣어 두면 확실하게 울려요.
+      </p>
+    </section>
+  )
+}
+
+/* ---------------------------- 수행평가 카드 --------------------------- */
+
+interface ClassHint {
+  tone: 'match' | 'none' | 'unknown'
+  text: string
+}
+
 function AssessmentCard({
   item,
   canEdit,
+  hint,
+  myClass,
   onEdit,
   onDelete,
+  onIcs,
 }: {
   item: Assessment
   canEdit: boolean
+  hint: ClassHint | null
+  myClass: MyClass
   onEdit: (item: Assessment) => void
   onDelete: (item: Assessment) => void
+  onIcs: (item: Assessment) => void
 }) {
   const [open, setOpen] = useState(false)
   const closed = ddayInfo(item.endDate).tone === 'closed'
@@ -141,6 +540,22 @@ function AssessmentCard({
         {item.teacher && <span className="text-slate-400">{item.teacher}</span>}
       </div>
 
+      {hint && (
+        <p
+          className={classNames(
+            'mt-2.5 inline-flex items-start gap-1.5 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold leading-relaxed',
+            hint.tone === 'match'
+              ? 'bg-mint-100 text-forest-800'
+              : hint.tone === 'none'
+                ? 'bg-slate-50 text-slate-500'
+                : 'bg-ginkgo-50 text-ginkgo-700',
+          )}
+        >
+          <IconClipboard width={13} height={13} className="mt-0.5 shrink-0" />
+          {hint.text}
+        </p>
+      )}
+
       {item.attachments.length > 0 && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {item.attachments.map((attachment, index) => (
@@ -149,18 +564,32 @@ function AssessmentCard({
         </div>
       )}
 
-      {canEdit && (
-        <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2.5">
-          <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
-            <IconEdit width={14} height={14} />
-            수정
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+        {!closed && (
+          <Button variant="white" size="sm" onClick={() => onIcs(item)}>
+            <IconCalendar width={14} height={14} />
+            📅 폰 캘린더 알림 추가 (.ics)
           </Button>
-          <Button variant="danger" size="sm" onClick={() => onDelete(item)}>
-            <IconTrash width={14} height={14} />
-            삭제
-          </Button>
-        </div>
-      )}
+        )}
+        <span className="ml-auto flex items-center gap-1.5">
+          {canEdit && (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => onEdit(item)}>
+                <IconEdit width={14} height={14} />
+                수정
+              </Button>
+              <Button variant="danger" size="sm" onClick={() => onDelete(item)}>
+                <IconTrash width={14} height={14} />
+                삭제
+              </Button>
+            </>
+          )}
+        </span>
+      </div>
+
+      <p className="mt-1.5 text-right text-[10px] text-slate-300">
+        {myClass.grade}-{myClass.classNo}반 기준 안내
+      </p>
     </article>
   )
 }
@@ -178,9 +607,9 @@ interface FormState {
   attachments: Attachment[]
 }
 
-const emptyForm = (): FormState => ({
-  grade: 1,
-  subject: '국어',
+const emptyForm = (grade: Grade, subject: string): FormState => ({
+  grade,
+  subject,
   title: '',
   content: '',
   startDate: todayISO(),
@@ -192,21 +621,30 @@ const emptyForm = (): FormState => ({
 function AssessmentFormModal({
   open,
   editing,
+  timetable,
+  defaultClass,
   onClose,
   onSaved,
 }: {
   open: boolean
   editing: Assessment | null
+  timetable: TimetableData | null
+  defaultClass: MyClass
   onClose: () => void
   onSaved: () => void
 }) {
   const { toast } = useToast()
-  const [form, setForm] = useState<FormState>(emptyForm)
+  const [form, setForm] = useState<FormState>(() => emptyForm(defaultClass.grade, '국어'))
   const [linkName, setLinkName] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  const subjects = useMemo(() => {
+    const base = subjectsForGrade(timetable, form.grade)
+    return mergeSubjects(base, [form.subject])
+  }, [timetable, form.grade, form.subject])
 
   useEffect(() => {
     if (!open) return
@@ -225,12 +663,22 @@ function AssessmentFormModal({
         attachments: editing.attachments,
       })
     } else {
-      setForm(emptyForm())
+      const grade = defaultClass.grade
+      setForm(emptyForm(grade, subjectsForGrade(timetable, grade)[0] ?? '국어'))
     }
-  }, [open, editing])
+  }, [open, editing, defaultClass.grade, timetable])
 
   const patch = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }))
+
+  const changeGrade = (grade: Grade) => {
+    const list = subjectsForGrade(timetable, grade)
+    setForm((prev) => ({
+      ...prev,
+      grade,
+      subject: list.some((name) => name === prev.subject) ? prev.subject : (list[0] ?? prev.subject),
+    }))
+  }
 
   const addLink = () => {
     const url = linkUrl.trim()
@@ -238,7 +686,10 @@ function AssessmentFormModal({
     const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`
     setForm((prev) => ({
       ...prev,
-      attachments: [...prev.attachments, { name: linkName.trim() || normalized, url: normalized, kind: 'link' }],
+      attachments: [
+        ...prev.attachments,
+        { name: linkName.trim() || normalized, url: normalized, kind: 'link' },
+      ],
     }))
     setLinkName('')
     setLinkUrl('')
@@ -318,7 +769,7 @@ function AssessmentFormModal({
           <Field label="학년" required>
             <Select
               value={form.grade}
-              onChange={(event) => patch('grade', Number(event.target.value) as Grade)}
+              onChange={(event) => changeGrade(Number(event.target.value) as Grade)}
             >
               {GRADES.map((grade) => (
                 <option key={grade} value={grade}>
@@ -327,9 +778,9 @@ function AssessmentFormModal({
               ))}
             </Select>
           </Field>
-          <Field label="과목" required>
+          <Field label="과목" required hint={`${form.grade}학년 편성 교과`}>
             <Select value={form.subject} onChange={(event) => patch('subject', event.target.value)}>
-              {SUBJECTS.map((subject) => (
+              {subjects.map((subject) => (
                 <option key={subject} value={subject}>
                   {subject}
                 </option>
@@ -477,6 +928,16 @@ export default function AssessmentsPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Assessment | null>(null)
 
+  const [timetable, setTimetable] = useState<TimetableData | null>(null)
+  const [myClass, setMyClass] = useState<MyClass>(() => loadMyClass())
+  const [weekIndex, setWeekIndex] = useState(0)
+  const [settings, setSettings] = useState<NotifySettings>(() => loadNotifySettings())
+  const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    notifyPermission(),
+  )
+
+  const today = todayISO()
+
   const refresh = useCallback(async () => {
     try {
       const rows = await listAssessments()
@@ -492,7 +953,146 @@ export default function AssessmentsPage() {
     void refresh()
   }, [refresh])
 
-  const today = todayISO()
+  useEffect(() => {
+    let alive = true
+    void loadTimetable().then((data) => {
+      if (!alive) return
+      setTimetable(data)
+      if (data) setWeekIndex(defaultWeekIndex(data))
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const updateMyClass = (next: MyClass) => {
+    setMyClass(next)
+    saveMyClass(next)
+  }
+
+  const updateSettings = (next: NotifySettings) => {
+    setSettings(next)
+    saveNotifySettings(next)
+  }
+
+  /* --------------------------- 시간표 매칭 --------------------------- */
+
+  const matchPeriods = useCallback(
+    (item: Assessment): number[] => {
+      if (item.grade !== myClass.grade) return []
+      return periodsMatchingSubject(
+        timetable,
+        myClass.grade,
+        myClass.classNo,
+        item.endDate,
+        item.subject,
+      ).map((match) => match.period)
+    },
+    [timetable, myClass],
+  )
+
+  const hintFor = (item: Assessment): ClassHint | null => {
+    if (item.grade !== myClass.grade) return null
+    if (!timetable) return null
+    const periods = matchPeriods(item)
+    if (periods.length > 0) {
+      return {
+        tone: 'match',
+        text: `우리 반 시간표: ${periods.map((period) => `${period}교시`).join(' · ')} ${item.subject}`,
+      }
+    }
+    if (dayIndex(item.endDate) === -1) {
+      return { tone: 'none', text: '주말이라 이 날은 수업이 없어요.' }
+    }
+    if (!hasTimetableFor(timetable, item.endDate)) {
+      return { tone: 'unknown', text: '이 날짜 시간표는 아직 받지 못했어요.' }
+    }
+    return {
+      tone: 'none',
+      text: `${myClass.grade}-${myClass.classNo}반 시간표에 ${item.subject} 수업이 없어요.`,
+    }
+  }
+
+  /* ---------------------------- 알림 보내기 --------------------------- */
+
+  useEffect(() => {
+    if (loading || items.length === 0) return
+    const candidates: DdayCandidate[] = items
+      .filter((item) => item.grade === myClass.grade && item.endDate >= today)
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        subject: item.subject,
+        date: item.endDate,
+        periods: matchPeriods(item),
+      }))
+    const run = () => {
+      void runDdayNotifications(
+        candidates,
+        settings,
+        `${myClass.grade}-${myClass.classNo}반`,
+        today,
+      )
+    }
+    run()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') run()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [loading, items, myClass, settings, matchPeriods, today])
+
+  const handleRequestPermission = async () => {
+    const next = await requestNotifyPermission()
+    setPermission(next)
+    if (next === 'granted') {
+      updateSettings({ ...settings, enabled: true })
+      toast('알림을 켰어요. 테스트 알림을 보냈습니다.')
+    } else if (next === 'denied') {
+      toast('알림이 차단되었어요. 브라우저 설정에서 허용해 주세요.', 'error')
+    } else if (next === 'unsupported') {
+      toast('이 브라우저는 앱 알림을 지원하지 않아요.', 'error')
+    }
+  }
+
+  const handleTestNotification = async () => {
+    if (!settings.enabled) {
+      updateSettings({ ...settings, enabled: true })
+      toast('D-day 알림을 켰어요.')
+      return
+    }
+    const ok = await showTestNotification()
+    toast(ok ? '테스트 알림을 보냈어요.' : '알림을 보내지 못했어요.', ok ? 'success' : 'error')
+  }
+
+  const handleIcs = (item: Assessment) => {
+    downloadAssessmentICS({
+      id: item.id,
+      title: item.title,
+      subject: item.subject,
+      content: item.content,
+      endDate: item.endDate,
+      grade: item.grade,
+      teacher: item.teacher,
+      periods: matchPeriods(item),
+      className: `${myClass.classNo}반`,
+    })
+    toast('📅 캘린더 파일을 내려받았어요. 열어서 일정을 추가해 주세요.')
+  }
+
+  /* ------------------------------ 필터 ------------------------------ */
+
+  const subjectOptions = useMemo(() => {
+    const base = subjectsForGrade(timetable, myClass.grade)
+    const extras = items
+      .filter((item) => item.grade === myClass.grade)
+      .map((item) => item.subject)
+    return mergeSubjects(base, extras)
+  }, [timetable, myClass.grade, items])
+
+  useEffect(() => {
+    if (subject !== 'all' && !subjectOptions.some((name) => name === subject)) setSubject('all')
+  }, [subject, subjectOptions])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -551,7 +1151,7 @@ export default function AssessmentsPage() {
               <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">{todayLabel()}</p>
               <h1 className="mt-1 text-xl font-bold">수행평가 일정</h1>
               <p className="mt-1 text-[12.5px] text-mint-200/90">
-                놓치지 말아야 할 평가와 참고자료를 모았어요.
+                우리 반 시간표와 함께 D-Day를 놓치지 않게 알려 드려요.
               </p>
             </div>
             {isTeacher && (
@@ -593,6 +1193,25 @@ export default function AssessmentsPage() {
         </div>
       </section>
 
+      {/* 알림 패널 */}
+      <NotifyPanel
+        settings={settings}
+        onChange={updateSettings}
+        permission={permission}
+        onRequest={handleRequestPermission}
+        onTest={handleTestNotification}
+      />
+
+      {/* 내 학년·반 + 시간표 */}
+      <ClassPicker timetable={timetable} myClass={myClass} onChange={updateMyClass} />
+      <ClassTimetable
+        timetable={timetable}
+        myClass={myClass}
+        weekIndex={weekIndex}
+        onWeekIndex={setWeekIndex}
+        items={items}
+      />
+
       {/* 필터 */}
       <section className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
         <div className="flex gap-1.5">
@@ -611,7 +1230,7 @@ export default function AssessmentsPage() {
             <Chip active={subject === 'all'} onClick={() => setSubject('all')}>
               전체 과목
             </Chip>
-            {SUBJECTS.map((value) => (
+            {subjectOptions.map((value) => (
               <Chip key={value} active={subject === value} onClick={() => setSubject(value)}>
                 {value}
               </Chip>
@@ -694,11 +1313,14 @@ export default function AssessmentsPage() {
                 key={item.id}
                 item={item}
                 canEdit={isTeacher}
+                hint={hintFor(item)}
+                myClass={myClass}
                 onEdit={(target) => {
                   setEditing(target)
                   setFormOpen(true)
                 }}
                 onDelete={handleDelete}
+                onIcs={handleIcs}
               />
             ))
           )}
@@ -719,11 +1341,14 @@ export default function AssessmentsPage() {
                       key={item.id}
                       item={item}
                       canEdit={isTeacher}
+                      hint={hintFor(item)}
+                      myClass={myClass}
                       onEdit={(target) => {
                         setEditing(target)
                         setFormOpen(true)
                       }}
                       onDelete={handleDelete}
+                      onIcs={handleIcs}
                     />
                   ))}
                 </div>
@@ -745,6 +1370,8 @@ export default function AssessmentsPage() {
       <AssessmentFormModal
         open={formOpen}
         editing={editing}
+        timetable={timetable}
+        defaultClass={myClass}
         onClose={() => setFormOpen(false)}
         onSaved={() => void refresh()}
       />

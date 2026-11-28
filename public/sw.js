@@ -1,6 +1,6 @@
 /* 관양중학교 스마트 학교생활 도우미 - 가벼운 앱 셸 캐시 서비스워커 */
 /* GitHub Pages 하위 경로(/gwanyang-helper/)에서도 동작하도록 상대 경로를 씁니다. */
-const CACHE = 'gwanyang-helper-v3'
+const CACHE = 'gwanyang-helper-v4'
 const SHELL = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -44,8 +44,9 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 급식 식단(meals.json)은 매일 갱신되므로 캐시를 거치지 않고 네트워크에서 받아옵니다.
-  if (url.pathname.endsWith('/meals.json')) return
+  // 급식 식단(meals.json)과 시간표(timetable.json)는 매일 갱신되므로 캐시를 거치지 않고
+  // 네트워크에서 받아옵니다.
+  if (url.pathname.endsWith('/meals.json') || url.pathname.endsWith('/timetable.json')) return
 
   // 정적 자산: 캐시 우선
   event.respondWith(
@@ -60,5 +61,22 @@ self.addEventListener('fetch', (event) => {
           return res
         }),
     ),
+  )
+})
+
+// 수행평가 D-Day 알림을 누르면 앱(수행평가 탭)으로 이동합니다.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = (event.notification.data && event.notification.data.url) || './'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.navigate?.(target)
+          return client.focus()
+        }
+      }
+      return self.clients.openWindow(target)
+    }),
   )
 })

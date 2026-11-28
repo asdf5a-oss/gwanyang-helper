@@ -24,7 +24,7 @@ import type {
 import { uid } from './utils'
 
 const KEY = {
-  assessments: 'gwanyang-helper:assessments:v1',
+  assessments: 'gwanyang-helper:assessments:v2',
   council: 'gwanyang-helper:council:v1',
   lostFound: 'gwanyang-helper:lost-found:v1',
   suggestions: 'gwanyang-helper:suggestions:v1',
