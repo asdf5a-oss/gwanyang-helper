@@ -17,6 +17,7 @@ import {
   IconTrash,
   IconUser,
 } from '../components/icons'
+import { PageHero } from '../components/PageHero'
 import { useToast } from '../components/Toast'
 import {
   Badge,
@@ -340,47 +341,31 @@ export default function CouncilPage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-ginkgo-300/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">{todayLabel()}</p>
-              <h1 className="mt-1 text-xl font-bold">학생회</h1>
-              <p className="mt-1 text-[12.5px] text-mint-200/90">학생회가 하는 일과 다가오는 행사 소식</p>
-            </div>
-            {canManage && (
-              <Button
-                variant="white"
-                size="sm"
-                className="shrink-0"
-                onClick={() => {
-                  setEditing(null)
-                  setFormOpen(true)
-                }}
-              >
-                <IconPlus width={15} height={15} />
-                글쓰기
-              </Button>
-            )}
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: '진행 중', value: counts.ongoing },
-              { label: '예정', value: counts.planned },
-              { label: '완료', value: counts.done },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
-                <p className="mt-0.5 text-lg font-bold">
-                  {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={todayLabel()}
+        title="학생회"
+        description="학생회가 하는 일과 다가오는 행사 소식"
+        action={
+          canManage && (
+            <Button
+              variant="white"
+              size="sm"
+              onClick={() => {
+                setEditing(null)
+                setFormOpen(true)
+              }}
+            >
+              <IconPlus width={15} height={15} />
+              글쓰기
+            </Button>
+          )
+        }
+        stats={[
+          { label: '진행 중', value: counts.ongoing, unit: '건' },
+          { label: '예정', value: counts.planned, unit: '건' },
+          { label: '완료', value: counts.done, unit: '건' },
+        ]}
+      />
 
       {upcomingEvents.length > 0 && (
         <section>

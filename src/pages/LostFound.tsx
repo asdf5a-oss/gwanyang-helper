@@ -23,6 +23,7 @@ import {
   IconUser,
   IconX,
 } from '../components/icons'
+import { PageHero } from '../components/PageHero'
 import { useToast } from '../components/Toast'
 import {
   Badge,
@@ -537,39 +538,22 @@ export default function LostFoundPage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">분실물 센터</p>
-              <h1 className="mt-1 text-xl font-bold">분실물 찾기</h1>
-              <p className="mt-1 text-[12.5px] text-mint-200/90">
-                잃어버린 물건과 주운 물건을 한눈에 확인하세요.
-              </p>
-            </div>
-            <Button variant="white" size="sm" className="shrink-0" onClick={() => setFormOpen(true)}>
-              <IconPlus width={15} height={15} />
-              등록
-            </Button>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: '찾고 있어요', value: counts.lost },
-              { label: '주웠어요', value: counts.found },
-              { label: '해결완료', value: counts.resolved },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
-                <p className="mt-0.5 text-lg font-bold">
-                  {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="분실물 센터"
+        title="분실물 찾기"
+        description="잃어버린 물건과 주운 물건을 한눈에 확인하세요."
+        action={
+          <Button variant="white" size="sm" onClick={() => setFormOpen(true)}>
+            <IconPlus width={15} height={15} />
+            등록
+          </Button>
+        }
+        stats={[
+          { label: '찾고 있어요', value: counts.lost, unit: '건' },
+          { label: '주웠어요', value: counts.found, unit: '건' },
+          { label: '해결완료', value: counts.resolved, unit: '건' },
+        ]}
+      />
 
       <section className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
         <div className="flex gap-1.5">

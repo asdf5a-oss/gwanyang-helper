@@ -20,6 +20,9 @@ export type TabKey = 'assessments' | 'council' | 'meals' | 'lost-found' | 'sugge
 /** 교표 이미지 — GitHub Pages 하위 경로에서도 찾을 수 있도록 배포 경로 기준으로 불러옵니다. */
 const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
 
+/** 사이드바 상단 배경 — 관양중 캠퍼스 일러스트 */
+const CAMPUS_ILLUSTRATION = `${import.meta.env.BASE_URL}images/campus-illustration.jpg`
+
 export const TABS: { key: TabKey; label: string; icon: typeof IconClipboard }[] = [
   { key: 'assessments', label: '수행평가', icon: IconClipboard },
   { key: 'council', label: '학생회', icon: IconMegaphone },
@@ -180,8 +183,15 @@ export function Layout({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-forest-500/50 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ginkgo-500 via-ginkgo-300 to-transparent" />
         <div className="relative px-6 pb-5 pt-7">
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF3] p-1.5 shadow-lg shadow-black/25 ring-1 ring-ginkgo-300/50">
+          <img
+            src={CAMPUS_ILLUSTRATION}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-36 w-full object-cover object-[72%_62%] opacity-30"
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-forest-700/25 via-forest-700/70 to-forest-700" />
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-[#FFFDF3] p-1.5 shadow-lg shadow-black/30 ring-2 ring-ginkgo-300/45">
               <img
                 src={EMBLEM_SRC}
                 alt="관양중학교 교표"
@@ -189,16 +199,22 @@ export function Layout({
               />
             </span>
             <div className="min-w-0">
-              <p className="whitespace-nowrap text-[9.5px] font-semibold tracking-[0.08em] text-ginkgo-200">
+              <p className="whitespace-nowrap text-[9px] font-semibold tracking-[0.14em] text-ginkgo-200/95">
                 GWANYANG MIDDLE SCHOOL
               </p>
-              <p className="text-[15px] font-bold leading-tight">관양중학교</p>
+              <p className="mt-0.5 text-[16px] font-bold leading-tight tracking-[-0.01em]">
+                관양중학교
+              </p>
             </div>
           </div>
-          <h1 className="mt-5 text-lg font-bold leading-snug">
+          <div className="relative mt-4 h-px bg-gradient-to-r from-ginkgo-300/45 via-white/15 to-transparent" />
+          <p className="relative mt-3 text-[9.5px] font-semibold tracking-[0.16em] text-ginkgo-200/80">
+            SCHOOL LIFE ASSISTANT
+          </p>
+          <h1 className="relative mt-1 text-[17px] font-bold leading-snug">
             스마트 학교생활 도우미
           </h1>
-          <p className="mt-1 text-[12px] text-mint-200/85">
+          <p className="relative mt-1 text-[12px] text-mint-200/85">
             수행평가 · 학생회 · 급식 · 분실물 · 건의함
           </p>
         </div>

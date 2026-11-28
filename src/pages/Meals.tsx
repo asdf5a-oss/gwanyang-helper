@@ -20,6 +20,7 @@ import {
   TextArea,
   TextInput,
 } from '../components/ui'
+import { PageHero } from '../components/PageHero'
 import { useToast } from '../components/Toast'
 import { useAuth } from '../lib/auth'
 import {
@@ -511,47 +512,27 @@ export default function MealsPage() {
   return (
     <div className="space-y-4">
       {/* ---------- 상단 요약 ---------- */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">
-                경기도교육청 NEIS 자동 연동
-              </p>
-              <h1 className="mt-1 text-xl font-bold">급식 · 투표</h1>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-mint-200/90">
-                오늘 급식 확인하고, 만족도와 먹고 싶은 메뉴를 투표로 모아요.
-              </p>
-            </div>
-            <Button
-              variant="white"
-              size="sm"
-              className="shrink-0 whitespace-nowrap"
-              onClick={() => setFormOpen(true)}
-            >
-              <IconPlus width={15} height={15} />
-              메뉴 신청
-            </Button>
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: '이번 주 급식', value: meals.length, unit: '일' },
-              { label: '이 날 투표', value: totalVotes, unit: '표' },
-              { label: '희망 메뉴', value: requests.length, unit: '개' },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
-                <p className="mt-0.5 text-lg font-bold">
-                  {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">{stat.unit}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="경기도교육청 NEIS 자동 연동"
+        title="급식 · 투표"
+        description="오늘 급식 확인하고, 만족도와 먹고 싶은 메뉴를 투표로 모아요."
+        action={
+          <Button
+            variant="white"
+            size="sm"
+            className="whitespace-nowrap"
+            onClick={() => setFormOpen(true)}
+          >
+            <IconPlus width={15} height={15} />
+            메뉴 신청
+          </Button>
+        }
+        stats={[
+          { label: '이번 주 급식', value: meals.length, unit: '일' },
+          { label: '이 날 투표', value: totalVotes, unit: '표' },
+          { label: '희망 메뉴', value: requests.length, unit: '개' },
+        ]}
+      />
 
       {/* ---------- 주간 선택 ---------- */}
       <section className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-slate-100">

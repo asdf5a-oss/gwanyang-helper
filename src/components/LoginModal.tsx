@@ -16,6 +16,46 @@ import { useToast } from './Toast'
 type PinRole = 'council' | 'teacher' | 'admin'
 type Step = 'roles' | 'student' | 'pin' | 'edit'
 
+/** 학교 전경·교표 — GitHub Pages 하위 경로에서도 찾을 수 있도록 배포 경로 기준 */
+const CAMPUS_PHOTO = `${import.meta.env.BASE_URL}images/campus-photo.jpg`
+const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
+
+/** 로그인 모달 상단 — 관양중학교 전경 배너 + 교표 + 반투명 그라데이션 */
+function LoginBanner() {
+  return (
+    <div className="relative">
+      <div className="relative h-[118px] overflow-hidden bg-forest-800 sm:h-[136px]">
+        <img
+          src={CAMPUS_PHOTO}
+          alt="관양중학교 전경"
+          className="absolute inset-0 h-full w-full object-cover object-[66%_30%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/78 to-forest-900/8" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/10 to-forest-900/25" />
+        <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-ginkgo-400 via-ginkgo-200/70 to-transparent" />
+
+        <div className="absolute left-5 top-4">
+          <p className="text-[13px] font-bold leading-none text-white drop-shadow-[0_1px_6px_rgba(10,46,34,0.6)]">
+            관양중학교
+          </p>
+          <p className="mt-1 text-[8.5px] font-semibold tracking-[0.22em] text-ginkgo-200/90">
+            GWANYANG MIDDLE SCHOOL
+          </p>
+        </div>
+
+        <span className="absolute bottom-3 right-4 rounded-full bg-white/15 px-2.5 py-1 text-[9.5px] font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur-[2px]">
+          교훈 · 성실(誠實)
+        </span>
+      </div>
+
+      {/* 교표 — 배너 아래로 살짝 겹쳐 놓아 제목과 이어집니다 */}
+      <span className="absolute -bottom-5 left-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFFDF3] p-1.5 shadow-[0_10px_22px_-10px_rgba(10,46,34,0.75)] ring-[3px] ring-white">
+        <img src={EMBLEM_SRC} alt="관양중학교 교표" className="h-full w-full object-contain" />
+      </span>
+    </div>
+  )
+}
+
 const ROLE_CARDS: {
   key: 'student' | PinRole
   emoji: string
@@ -236,6 +276,7 @@ export function LoginModal() {
           onClose={closeLogin}
           title="내 프로필"
           description="이 기기에 로그인 상태가 저장돼요."
+          hero={<LoginBanner />}
           footer={
             <Button variant="ghost" size="sm" onClick={closeLogin}>
               닫기
@@ -360,6 +401,7 @@ export function LoginModal() {
     <Modal
       open={loginOpen}
       onClose={closeLogin}
+      hero={<LoginBanner />}
       title={
         step === 'student' || step === 'edit'
           ? '🎒 학생으로 시작하기'

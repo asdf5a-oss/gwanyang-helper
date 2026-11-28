@@ -24,6 +24,7 @@ import {
   IconTrash,
   IconUser,
 } from '../components/icons'
+import { PageHero } from '../components/PageHero'
 import { useToast } from '../components/Toast'
 import {
   Badge,
@@ -433,39 +434,22 @@ export default function SuggestionsPage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">학생 참여</p>
-              <h1 className="mt-1 text-xl font-bold">건의함</h1>
-              <p className="mt-1 text-[12.5px] text-mint-200/90">
-                익명으로도, 비밀글로도 편하게 의견을 남겨 주세요.
-              </p>
-            </div>
-            <Button variant="white" size="sm" className="shrink-0" onClick={() => setFormOpen(true)}>
-              <IconSend width={15} height={15} />
-              건의하기
-            </Button>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: '접수된 건의', value: counts.total },
-              { label: '검토 중', value: counts.reviewing },
-              { label: '반영 완료', value: counts.done },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <p className="text-[10.5px] text-mint-200">{stat.label}</p>
-                <p className="mt-0.5 text-lg font-bold">
-                  {stat.value}
-                  <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="학생 참여"
+        title="건의함"
+        description="익명으로도, 비밀글로도 편하게 의견을 남겨 주세요."
+        action={
+          <Button variant="white" size="sm" onClick={() => setFormOpen(true)}>
+            <IconSend width={15} height={15} />
+            건의하기
+          </Button>
+        }
+        stats={[
+          { label: '접수된 건의', value: counts.total, unit: '건' },
+          { label: '검토 중', value: counts.reviewing, unit: '건' },
+          { label: '반영 완료', value: counts.done, unit: '건' },
+        ]}
+      />
 
       <section className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
         <div className="flex gap-1.5">

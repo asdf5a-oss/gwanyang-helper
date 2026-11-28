@@ -89,6 +89,7 @@ export function Modal({
   onClose,
   children,
   footer,
+  hero,
 }: {
   open: boolean
   title: string
@@ -96,6 +97,8 @@ export function Modal({
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** 상단 배너(이미지 + 교표). 주면 기본 헤더 대신 배너 아래에 제목·설명을 놓습니다. */
+  hero?: ReactNode
 }) {
   useEffect(() => {
     if (!open) return
@@ -120,20 +123,39 @@ export function Modal({
         className="absolute inset-0 bg-forest-900/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-          <div>
-            <h2 className="text-base font-bold text-forest-900">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+      <div className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl">
+        {hero ? (
+          <>
+            <div className="relative shrink-0">
+              {hero}
+              <button
+                onClick={onClose}
+                aria-label="닫기"
+                className="absolute right-3 top-3 rounded-full bg-forest-900/35 p-1.5 text-white/90 backdrop-blur-sm transition hover:bg-forest-900/55"
+              >
+                <IconX width={17} height={17} />
+              </button>
+            </div>
+            <div className="shrink-0 px-5 pb-1 pt-[26px]">
+              <h2 className="text-[17px] font-bold leading-snug text-forest-900">{title}</h2>
+              {description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p>}
+            </div>
+          </>
+        ) : (
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+            <div>
+              <h2 className="text-base font-bold text-forest-900">{title}</h2>
+              {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="닫기"
+              className="-mr-1 -mt-1 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <IconX width={18} height={18} />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="닫기"
-            className="-mr-1 -mt-1 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-          >
-            <IconX width={18} height={18} />
-          </button>
-        </div>
+        )}
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
           <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3.5">

@@ -52,6 +52,7 @@ import {
   IconTrash,
   IconX,
 } from '../components/icons'
+import { PageHero } from '../components/PageHero'
 import { useToast } from '../components/Toast'
 import {
   Badge,
@@ -1252,56 +1253,32 @@ export default function AssessmentsPage() {
   return (
     <div className="space-y-4">
       {/* 히어로 */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-700 via-forest-600 to-forest-500 px-5 py-5 text-white shadow-card">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-ginkgo-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-forest-300/15 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold tracking-wide text-ginkgo-200">{todayLabel()}</p>
-              <h1 className="mt-1 text-xl font-bold">수행평가 일정</h1>
-              <p className="mt-1 text-[12.5px] text-mint-200/90">
-                우리 반 시간표와 함께 D-Day를 놓치지 않게 알려 드려요.
-              </p>
-            </div>
-            {canManageAssessments && (
-              <Button variant="white" size="sm" onClick={openCreate} className="shrink-0">
-                <IconPlus width={15} height={15} />
-                등록
-              </Button>
-            )}
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-mint-200">이번 주 마감</p>
-              <p className="mt-0.5 text-lg font-bold">
-                {thisWeek}
-                <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
-              </p>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-mint-200">진행 중</p>
-              <p className="mt-0.5 text-lg font-bold">
-                {upcoming.length}
-                <span className="ml-0.5 text-[11px] font-medium text-mint-200/75">건</span>
-              </p>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-              <p className="text-[10.5px] text-mint-200">다음 마감</p>
-              <p className="mt-0.5 truncate text-sm font-bold">
-                {next ? ddayInfo(next.endDate).label : '—'}
-              </p>
-            </div>
-          </div>
-          {next && (
-            <p className="mt-2.5 truncate text-[11.5px] text-mint-200/85">
-              다음: <span className="font-semibold text-white">{next.title}</span> ·{' '}
-              {next.grade}학년 {next.subject}
-            </p>
-          )}
-        </div>
-      </section>
+      <PageHero
+        eyebrow={todayLabel()}
+        title="수행평가 일정"
+        description="우리 반 시간표와 함께 D-Day를 놓치지 않게 알려 드려요."
+        action={
+          canManageAssessments && (
+            <Button variant="white" size="sm" onClick={openCreate}>
+              <IconPlus width={15} height={15} />
+              등록
+            </Button>
+          )
+        }
+        stats={[
+          { label: '이번 주 마감', value: thisWeek, unit: '건' },
+          { label: '진행 중', value: upcoming.length, unit: '건' },
+          { label: '다음 마감', value: next ? ddayInfo(next.endDate).label : '—' },
+        ]}
+        footnote={
+          next && (
+            <>
+              다음: <span className="font-semibold text-white">{next.title}</span> · {next.grade}학년{' '}
+              {next.subject}
+            </>
+          )
+        }
+      />
 
       {/* 알림 패널 */}
       <NotifyPanel
