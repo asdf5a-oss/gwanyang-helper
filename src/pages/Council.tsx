@@ -140,7 +140,7 @@ function CouncilFormModal({
         <Field label="제목" required>
           <TextInput
             value={form.title}
-            placeholder="예) 제2회 관양중 체육대회 안내"
+            placeholder="예) 관양제(12/23) 무대·진행 준비"
             onChange={(event) => patch('title', event.target.value)}
           />
         </Field>
