@@ -376,7 +376,7 @@ export function Layout({
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/15"
           >
             <IconHome width={16} height={16} />
-            📱 앱으로 설치하기
+            앱으로 설치하기
           </button>
           <button
             onClick={() => setAdminOpen(true)}
