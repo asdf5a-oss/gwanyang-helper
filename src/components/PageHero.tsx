@@ -96,7 +96,7 @@ export function PageHero({
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-white/10 bg-white/10 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-[3px]"
+                className="rounded-2xl border border-white/15 bg-forest-900/40 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-[6px]"
               >
                 <p className="truncate text-[10.5px] font-medium text-mint-100/85">{stat.label}</p>
                 <p className="mt-0.5 text-lg font-bold leading-tight text-white">
