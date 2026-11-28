@@ -131,7 +131,7 @@ export function Modal({
               <button
                 onClick={onClose}
                 aria-label="닫기"
-                className="absolute right-3 top-3 rounded-full bg-forest-900/35 p-1.5 text-white/90 backdrop-blur-sm transition hover:bg-forest-900/55"
+                className="absolute right-3 top-3 rounded-full bg-forest-900/45 p-1.5 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-forest-900/65"
               >
                 <IconX width={17} height={17} />
               </button>
