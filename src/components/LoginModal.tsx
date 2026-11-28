@@ -6,7 +6,7 @@ import {
   useAuth,
   type StudentProfile,
 } from '../lib/auth'
-import { dataMode } from '../lib/db'
+import { dataMode, resetDemoData } from '../lib/db'
 import { classNumbersOf, loadTimetable, type TimetableData } from '../lib/timetable'
 import { GRADES, type Grade } from '../lib/types'
 import { classNames } from '../lib/utils'
@@ -308,6 +308,28 @@ export function LoginModal() {
                   </span>
                   <span className="text-violet-400">›</span>
                 </button>
+              )}
+
+              {dataMode === 'demo' && (
+                <div className="rounded-2xl border border-dashed border-slate-200 px-3.5 py-3">
+                  <p className="text-[11.5px] font-semibold text-slate-600">데모 데이터</p>
+                  <p className="mt-1 text-[10.5px] leading-relaxed text-slate-500">
+                    이 기기 브라우저에 저장된 예시 데이터를 처음 상태로 되돌립니다.
+                  </p>
+                  <Button
+                    variant="white"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => {
+                      if (!window.confirm('데모 데이터를 처음 예시 상태로 되돌릴까요?')) return
+                      resetDemoData()
+                      toast('데모 데이터를 초기화했습니다. 새로고침합니다.', 'info')
+                      window.setTimeout(() => window.location.reload(), 500)
+                    }}
+                  >
+                    데모 데이터 초기화
+                  </Button>
+                </div>
               )}
 
               <div className="flex justify-end border-t border-slate-100 pt-3">
