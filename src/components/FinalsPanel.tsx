@@ -48,12 +48,15 @@ function DayDday({ iso }: { iso: string }) {
  * - 선생님·관리자·게스트: 1·2·3학년 전환
  */
 export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boolean }) {
-  const [grade, setGrade] = useState<Grade>(myGrade)
+  const [pickedGrade, setPickedGrade] = useState<Grade>(myGrade)
   const today = todayISO()
 
   useEffect(() => {
-    setGrade(myGrade)
+    setPickedGrade(myGrade)
   }, [myGrade])
+
+  /** 학생은 로그인한 학년만 — 학년 전환 버튼이 없으므로 상태와 무관하게 내 학년을 씁니다. */
+  const grade: Grade = locked ? myGrade : pickedGrade
 
   const finals = useMemo(() => finalsFor(grade), [grade])
   const dday = useMemo(() => finalsDday(grade, today), [grade, today])
@@ -108,7 +111,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
       {!locked ? (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {GRADES.map((value) => (
-            <Chip key={value} active={grade === value} onClick={() => setGrade(value)}>
+            <Chip key={value} active={grade === value} onClick={() => setPickedGrade(value)}>
               {value}학년
             </Chip>
           ))}
