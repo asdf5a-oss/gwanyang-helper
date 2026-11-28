@@ -1,4 +1,5 @@
 import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { createPortal } from 'react-dom'
 import { classNames } from '../lib/utils'
 import { IconX } from './icons'
 
@@ -116,14 +117,16 @@ export function Modal({
 
   if (!open) return null
 
-  return (
-    <div className="safe-top fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
+  /* body 에 바로 렌더링 — 상위 요소의 transform/filter/backdrop-filter 때문에
+     fixed 가 엉뚱한 기준을 잡아 모달이 화면 밖으로 밀리는 것을 막습니다. */
+  return createPortal(
+    <div className="safe-top fixed inset-0 z-[70] flex items-end justify-center overflow-x-hidden sm:items-center">
       <button
         aria-label="닫기"
         className="absolute inset-0 bg-forest-900/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="safe-bottom relative z-10 flex max-h-full w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:max-w-lg sm:rounded-3xl">
+      <div className="safe-bottom relative z-10 mx-auto box-border flex max-h-full w-[calc(100vw-1.5rem)] min-w-0 max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-3xl">
         {hero ? (
           <>
             <div className="relative shrink-0">
@@ -156,14 +159,15 @@ export function Modal({
             </button>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 [overflow-wrap:anywhere]">{children}</div>
         {footer && (
           <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3.5">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

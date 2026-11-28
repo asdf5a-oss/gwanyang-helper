@@ -11,6 +11,15 @@
 
     <!-- PWA / 홈 화면 추가 -->
     <link rel="manifest" href="./manifest.json" />
+    <style>
+      /* 첫 페인트 전부터 가로 넘침을 막아 둔다 (넓은 표·배너로 인한 좌우 밀림 방지) */
+      html,
+      body,
+      #root {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+    </style>
     <meta name="theme-color" content="#124E39" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

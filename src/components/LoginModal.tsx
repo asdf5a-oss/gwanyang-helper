@@ -23,7 +23,7 @@ const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
 /** 로그인 모달 상단 — 관양중학교 전경 배너 + 교표 + 반투명 그라데이션 */
 function LoginBanner() {
   return (
-    <div className="relative">
+    <div className="relative min-w-0 overflow-hidden">
       <div className="relative h-[118px] overflow-hidden bg-forest-800 sm:h-[136px]">
         <img
           src={CAMPUS_PHOTO}
@@ -419,7 +419,7 @@ export function LoginModal() {
     >
       {step === 'roles' && (
         <div className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-2">
             {ROLE_CARDS.map((card) => (
               <button
                 key={card.key}
@@ -434,13 +434,13 @@ export function LoginModal() {
                   }
                 }}
                 className={classNames(
-                  'rounded-2xl bg-gradient-to-br p-3.5 text-left ring-1 transition hover:-translate-y-0.5 hover:shadow-card',
+                  'min-w-0 rounded-2xl bg-gradient-to-br p-3.5 text-left ring-1 transition hover:-translate-y-0.5 hover:shadow-card',
                   card.tone,
                 )}
               >
                 <span className="text-2xl">{card.emoji}</span>
-                <p className="mt-1.5 text-[14px] font-bold text-forest-900">{card.title}</p>
-                <p className="mt-0.5 text-[10.5px] leading-snug text-slate-500">{card.desc}</p>
+                <p className="mt-1.5 break-words text-[14px] font-bold text-forest-900">{card.title}</p>
+                <p className="mt-0.5 break-words text-[10.5px] leading-snug text-slate-500">{card.desc}</p>
               </button>
             ))}
           </div>
@@ -448,7 +448,7 @@ export function LoginModal() {
           {dataMode === 'demo' && (
             <div className="rounded-2xl border border-dashed border-slate-200 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
               <p className="font-semibold text-slate-600">데모 PIN 안내</p>
-              <p className="mt-0.5">
+              <p className="mt-0.5 break-words">
                 선생님 <b className="text-forest-700">{teacherPin}</b> · 학생회{' '}
                 <b className="text-forest-700">{councilPin}</b> · 관리자{' '}
                 <b className="text-forest-700">{adminPin}</b>
@@ -515,9 +515,9 @@ export function LoginModal() {
             <p className="rounded-2xl bg-forest-50 px-3.5 py-3 text-[11px] leading-relaxed text-forest-700">
               데모 {roleLabel(pinRole)} PIN — <b>{pinMeta[pinRole].demo}</b>
               <br />
-              실제 운영 시 <code className="rounded bg-white px-1">VITE_ADMIN_PIN</code>·
-              <code className="ml-1 rounded bg-white px-1">VITE_TEACHER_PIN</code>·
-              <code className="ml-1 rounded bg-white px-1">VITE_COUNCIL_PIN</code> 환경변수로 바꿔 주세요.
+              실제 운영 시 <code className="break-all rounded bg-white px-1">VITE_ADMIN_PIN</code>·
+              <code className="ml-1 break-all rounded bg-white px-1">VITE_TEACHER_PIN</code>·
+              <code className="ml-1 break-all rounded bg-white px-1">VITE_COUNCIL_PIN</code> 환경변수로 바꿔 주세요.
             </p>
           ) : (
             <p className="rounded-2xl bg-forest-50 px-3.5 py-3 text-[11px] leading-relaxed text-forest-700">

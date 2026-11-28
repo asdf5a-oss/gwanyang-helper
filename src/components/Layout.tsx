@@ -324,7 +324,7 @@ export function Layout({
       </header>
 
       {/* ---------- 본문 ---------- */}
-      <div className="lg:pl-[268px]">
+      <div className="min-w-0 max-w-full lg:pl-[268px]">
         <div className="app-main mx-auto w-full max-w-3xl px-4 sm:px-6">
           {children}
         </div>
