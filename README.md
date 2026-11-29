@@ -303,6 +303,23 @@ gwanyang-helper/
   - 앱 설치 모달(iOS·Android 2단계), 콘솔 오류 0
 - 스크린샷: `downloads/gwanyang-helper-timetable-dday.png`(데스크톱 전체), `downloads/gwanyang-helper-timetable-dday-mobile.png`(390px)
 
+### NEIS 학사일정 · 가정통신문 자동 연동 (2026-11-30)
+- `node scripts/fetch-schedule.mjs` → `public/schedule.json` 생성: NEIS 학사일정 70건 수신 → 5건 정리(토요휴업일 9건 제외, 겨울방학 01-09~02-28 병합),
+  가정통신문 20건(1~2페이지) 중 3건이 시험·평가 안내로 추출(724·718·717, 원문 `nttSn` 1339549·1336977·1336839 — 기존 `finals.ts` 값과 일치)
+- 학사일정: 성탄절(12/25)·신정(1/1)·종업식(1/8, 1·2학년)·졸업식(1/8, 3학년)·겨울방학(1/9~2/28 · 51일)
+  - 중간·기말고사는 NEIS에 없는 것을 재확인(2026-11-23~2027-03-30 범위 전체)
+  - 2027학년도(3월) 자료는 아직 NEIS에 없어 개학식은 미표시
+- 안전장치 시험: NEIS·홈페이지 주소를 모두 없는 주소로 바꿔 실행 → exit 0, 기존 5건·3건 그대로 유지(`source: cache`, `warnings` 기록)
+- `GITHUB_PAGES=true npm run build` → 오류 0, `dist/schedule.json` 포함 확인
+- GitHub Actions 배포(run 46321628192 → 성공): 매일 06:00 워크플로우가 돌리는 `fetch-meals.mjs` 안에서 `[fetch-schedule] 저장 완료 → public/schedule.json (학사일정 5건 · 시험 안내 3건)` 확인
+  - 실행 러너(미국 IP)에서도 NEIS·학교 홈페이지 모두 접속 성공
+- 라이브(`https://asdf5a-oss.github.io/gwanyang-helper/`) 확인:
+  - `schedule.json` 200 · 2,691B, `sw.js`에 `schedule.json` 캐시 우회 반영(v9)
+  - 2학년 학생 화면: 성탄절 D-25 · 신정 D-32 · 종업식 D-39(1·2학년) · 겨울방학 D-40(1/9~2/28 · 51일), 시험 안내 724번(1·2학년)만 · 3학년 졸업식·717·718은 숨김
+  - 3학년 기준 데이터: 졸업식(1/8) · 718 · 717 표시(학년 필터 정상)
+  - 358px 폭에서 카드 가로 넘침 0, 콘솔 오류 0
+- 스크린샷: `docs/preview-schedule.png`
+
 ### 급식·투표 (이전)
 
 - `npm install` → 성공 (141 packages)
