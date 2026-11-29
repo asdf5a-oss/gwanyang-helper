@@ -1,6 +1,6 @@
 /* 관양중학교 스마트 학교생활 도우미 - 가벼운 앱 셸 캐시 서비스워커 */
 /* GitHub Pages 하위 경로(/gwanyang-helper/)에서도 동작하도록 상대 경로를 씁니다. */
-const CACHE = 'gwanyang-helper-v8'
+const CACHE = 'gwanyang-helper-v9'
 const SHELL = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -44,9 +44,14 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 급식 식단(meals.json)과 시간표(timetable.json)는 매일 갱신되므로 캐시를 거치지 않고
-  // 네트워크에서 받아옵니다.
-  if (url.pathname.endsWith('/meals.json') || url.pathname.endsWith('/timetable.json')) return
+  // 급식 식단(meals.json)·시간표(timetable.json)·학사일정(schedule.json)은 매일 갱신되므로
+  // 캐시를 거치지 않고 네트워크에서 바로 받아옵니다.
+  if (
+    url.pathname.endsWith('/meals.json') ||
+    url.pathname.endsWith('/timetable.json') ||
+    url.pathname.endsWith('/schedule.json')
+  )
+    return
 
   // 정적 자산: 캐시 우선
   event.respondWith(

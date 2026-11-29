@@ -1,0 +1,105 @@
+{
+  "ok": true,
+  "source": {
+    "events": "neis",
+    "notices": "homepage"
+  },
+  "school": {
+    "name": "관양중학교",
+    "office": "경기도교육청",
+    "schoolCode": "7569055"
+  },
+  "from": "2026-11-23",
+  "to": "2027-03-30",
+  "academicYear": 2026,
+  "fetchedAt": "2026-11-29T23:07:20.732Z",
+  "events": [
+    {
+      "date": "2026-12-25",
+      "name": "성탄절",
+      "category": "holiday",
+      "grades": [],
+      "endDate": "2026-12-25",
+      "days": 1
+    },
+    {
+      "date": "2027-01-01",
+      "name": "신정",
+      "category": "holiday",
+      "grades": [],
+      "endDate": "2027-01-01",
+      "days": 1
+    },
+    {
+      "date": "2027-01-08",
+      "name": "종업식",
+      "category": "ceremony",
+      "grades": [
+        1,
+        2
+      ],
+      "endDate": "2027-01-08",
+      "days": 1
+    },
+    {
+      "date": "2027-01-08",
+      "name": "졸업식",
+      "category": "ceremony",
+      "grades": [
+        3
+      ],
+      "endDate": "2027-01-08",
+      "days": 1
+    },
+    {
+      "date": "2027-01-09",
+      "name": "겨울방학",
+      "category": "vacation",
+      "grades": [],
+      "endDate": "2027-02-28",
+      "days": 51
+    }
+  ],
+  "notices": [
+    {
+      "no": 724,
+      "title": "2026학년도 1,2학년 2학기 2차 정기시험 안내",
+      "postedAt": "2026-11-25",
+      "nttSn": "1339549",
+      "url": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttInfo.do?mi=3967&bbsId=1530&nttSn=1339549",
+      "kind": "exam",
+      "kindLabel": "정기시험",
+      "grades": [
+        1,
+        2
+      ],
+      "listUrl": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?bbsId=1530&mi=3967"
+    },
+    {
+      "no": 718,
+      "title": "2026학년도 3학년 2학기 2차 정기시험의 부정행위 예방 및 결시생의 인정점 기준 안내",
+      "postedAt": "2026-10-29",
+      "nttSn": "1336977",
+      "url": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttInfo.do?mi=3967&bbsId=1530&nttSn=1336977",
+      "kind": "exam",
+      "kindLabel": "정기시험",
+      "grades": [
+        3
+      ],
+      "listUrl": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?bbsId=1530&mi=3967"
+    },
+    {
+      "no": 717,
+      "title": "2026학년도 3학년 2학기 2차 정기시험 안내",
+      "postedAt": "2026-10-29",
+      "nttSn": "1336839",
+      "url": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttInfo.do?mi=3967&bbsId=1530&nttSn=1336839",
+      "kind": "exam",
+      "kindLabel": "정기시험",
+      "grades": [
+        3
+      ],
+      "listUrl": "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?bbsId=1530&mi=3967"
+    }
+  ]
+}

@@ -43,6 +43,17 @@ Supabase를 연결하지 않아도 **관양중학교 예시 데이터로 바로 
 - `📅 폰 캘린더에 시험 일정 추가(.ics)` — 시험일마다 08:00~12:00 일정 1개 + 전날 20:00·당일 07:30 알람
 - 1교시는 원문대로 `자기주도학습`(시험 아님, 흐린 칸)으로 구분
 
+#### 📅 학사일정 · 가정통신문 자동 연동 (NEW)
+- **NEIS 학사일정**(`SchoolSchedule`, 경기도교육청 `J10`·관양중 `7569055`)을 매일 받아 `public/schedule.json` 으로 저장
+  - 오늘 -7일 ~ +120일 범위. `토요휴업일` 같은 매주 반복 항목은 버리고 **방학·개학식·종업식·졸업식·재량휴업일·공휴일·행사**만 남김
+  - NEIS 5건 제한 때문에 응답이 잘리면 기간을 반으로 나눠 다시 조회, 같은 이름이 이어지는 날(겨울방학 등)은 시작~끝 범위 하나로 묶음
+  - 중간·기말고사(정기시험)는 NEIS에 없어 이 자료에 나오지 않음(아래 가정통신문으로 보완)
+- **관양중 홈페이지 가정통신문** 목록 1~2페이지를 읽어 제목에 `정기시험·지필·중간고사·기말고사·수행평가·평가계획` 이 들어간 글만 추려
+  글 번호·제목·등록일·원문 링크(`selectNttInfo.do`)를 함께 저장
+- 두 자료 중 하나라도 접속 실패/타임아웃이면 **기존 `schedule.json` 값을 그대로 유지**(배포도 막지 않음)
+- 수행평가 탭의 기말고사 카드 아래 **「다가오는 학교 일정」 카드**: 학사일정 D-Day 목록 + 시험·평가 가정통신문 원문 링크(학년에 맞는 것만)
+- `public/sw.js` 는 `schedule.json` 을 캐시 없이 네트워크에서 읽음(항상 최신)
+
 #### 🔔 학년·반별 NEIS 시간표 연동 · 수행평가 D-Day 알림 (NEW)
 - **내 학년·반 설정** — 1·2·3학년과 1반~해당 학년 실제 반 수(NEIS `classInfo`)를 고르면 `localStorage`에 저장되어 다음에 열어도 그대로
 - **주간 시간표** — `public/timetable.json`(매일 06:00 KST 자동 갱신)에서 이번 주·다음 주 시간표를 교시별 표로 표시, 오늘 수업 요약
@@ -191,7 +202,8 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 
 1. 저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions**
 2. `.github/workflows/deploy.yml` 이 아래 순서로 실행됩니다.
-   - `npm ci` → `node scripts/fetch-meals.mjs` (NEIS 급식 → `public/meals.json`, 시간표 → `public/timetable.json`)
+   - `npm ci` → `node scripts/fetch-meals.mjs` (NEIS 급식 → `public/meals.json`, 시간표 → `public/timetable.json`,
+     학사일정·가정통신문 → `public/schedule.json`)
    - `GITHUB_PAGES=true npm run build` (하위 경로 `/gwanyang-helper/` 기준으로 JS·CSS·manifest·sw.js 생성)
    - `actions/deploy-pages` 로 `dist` 배포
 3. 정적 호스팅에는 `/api/meals` 서버가 없으므로, 앱은 `/api/meals` 호출이 실패하면 미리 받아 둔
@@ -214,7 +226,8 @@ GITHUB_PAGES=true npm run build
 ```
 gwanyang-helper/
 ├─ scripts/
-│  └─ fetch-meals.mjs        # NEIS 급식 → public/meals.json, 시간표 → public/timetable.json (매일 06:00 KST)
+│  ├─ fetch-meals.mjs        # NEIS 급식 → public/meals.json, 시간표 → public/timetable.json, 학사일정 → public/schedule.json (매일 06:00 KST)
+│  └─ fetch-schedule.mjs     # NEIS 학사일정 + 관양중 가정통신문(정기시험 안내) → public/schedule.json
 ├─ .github/workflows/
 │  └─ deploy.yml             # GitHub Pages 자동 배포
 ├─ api/
@@ -225,6 +238,7 @@ gwanyang-helper/
 │  ├─ sw.js                  # 서비스워커(앱 셸 캐시 + 알림 클릭 처리)
 │  ├─ meals.json             # NEIS 급식 스냅샷 (Actions 자동 갱신)
 │  ├─ timetable.json         # 학년·반별 주간 시간표 + 학년별 교과목 (Actions 자동 갱신)
+│  ├─ schedule.json          # NEIS 학사일정 + 가정통신문(시험 안내) (Actions 자동 갱신)
 │  └─ icons/                 # 192·512·maskable·apple-touch 아이콘
 ├─ src/
 │  ├─ App.tsx                # 해시 라우팅 + 5개 탭

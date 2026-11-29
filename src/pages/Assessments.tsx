@@ -54,6 +54,7 @@ import {
 } from '../components/icons'
 import { PageHero } from '../components/PageHero'
 import { FinalsPanel } from '../components/FinalsPanel'
+import { SchedulePanel } from '../components/SchedulePanel'
 import { useToast } from '../components/Toast'
 import {
   Badge,
@@ -1283,6 +1284,9 @@ export default function AssessmentsPage() {
 
       {/* 2026 2학기 기말고사(2차 정기시험) — 일정·시간표·시험 범위 */}
       <FinalsPanel myGrade={myClass.grade} locked={student !== null} />
+
+      {/* NEIS 학사일정 + 가정통신문(정기시험·수행평가) 자동 연동 */}
+      <SchedulePanel myGrade={myClass.grade} />
 
       {/* 알림 패널 */}
       <NotifyPanel

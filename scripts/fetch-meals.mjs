@@ -4,6 +4,7 @@
  *
  * - `public/meals.json`  : 급식 식단 (mealServiceDietInfo)
  * - `public/timetable.json`: 학년·반별 주간 시간표 + 학년별 실제 편성 교과목 (misTimetable, classInfo)
+ * - `public/schedule.json` : NEIS 학사일정 + 관양중 가정통신문(시험 안내) — scripts/fetch-schedule.mjs
  *
  * GitHub Pages 같은 정적 호스팅에는 `/api/meals` 서버가 없어서,
  * GitHub Actions 가 매일 아침(평일 06:00 KST) 이 스크립트를 돌려 두 파일을 갱신합니다.
@@ -15,6 +16,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { updateSchedule } from './fetch-schedule.mjs'
 
 const OFFICE_CODE = 'J10' // 경기도교육청
 const SCHOOL_CODE = '7569055' // 관양중학교
@@ -538,16 +540,22 @@ async function main() {
   const now = new Date()
   const todayIso = kstDateString(now)
 
-  const results = await Promise.allSettled([updateMeals(now), updateTimetable(now, todayIso)])
+  const results = await Promise.allSettled([
+    updateMeals(now),
+    updateTimetable(now, todayIso),
+    updateSchedule(),
+  ])
   const mealsOk = results[0].status === 'fulfilled' && results[0].value
   const timetableOk = results[1].status === 'fulfilled' && results[1].value
+  const scheduleOk = results[2].status === 'fulfilled' && results[2].value
 
   for (const result of results) {
     if (result.status === 'rejected') {
       console.error(`[fetch-meals] 실패: ${result.reason instanceof Error ? result.reason.message : result.reason}`)
     }
   }
-  if (!mealsOk && !timetableOk) process.exitCode = 1
+  // 학사일정·가정통신문은 부가 자료라서, 이것만 실패해도 배포를 막지 않습니다.
+  if (!mealsOk && !timetableOk && !scheduleOk) process.exitCode = 1
 }
 
 main().catch((error) => {
