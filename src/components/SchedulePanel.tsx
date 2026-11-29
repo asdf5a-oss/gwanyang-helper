@@ -6,6 +6,7 @@ import {
   eventPeriodLabel,
   examNotices,
   gradesLabel,
+  kstDateOf,
   loadSchedule,
   monthDay,
   recentEvents,
@@ -226,7 +227,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
       <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] leading-relaxed text-slate-400">
         <IconInfo width={11} height={11} className="shrink-0" />
         <span>
-          {formatDate(data.fetchedAt.slice(0, 10))} 갱신 · NEIS 학사일정(중간·기말고사는 없음) +
+          {formatDate(kstDateOf(data.fetchedAt))} 갱신 · NEIS 학사일정(중간·기말고사는 없음) +
           가정통신문. 방학은 NEIS에 등록된 마지막 날까지 표시합니다.
         </span>
       </p>

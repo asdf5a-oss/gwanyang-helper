@@ -181,6 +181,19 @@ export function monthDay(iso: string): string {
   return `${date.getMonth() + 1}/${date.getDate()}`
 }
 
+/** 서버 시각(UTC ISO)을 한국 날짜(YYYY-MM-DD)로 */
+export function kstDateOf(timestamp: string): string {
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return timestamp.slice(0, 10)
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+  return parts
+}
+
 export function weekdayOf(iso: string): string {
   return WEEKDAYS[parseDate(iso).getDay()]
 }
