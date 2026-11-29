@@ -27,6 +27,14 @@ const CLASS_INFO_ENDPOINT = 'https://open.neis.go.kr/hub/classInfo'
 /** 지난 7일 ~ 앞으로 14일 (KST 기준) */
 const DAYS_BACK = 7
 const DAYS_AHEAD = 14
+/**
+ * NEIS Open API 는 KEY 없이 호출하면 한 번의 응답에서 5건까지만 돌려줍니다.
+ * (head.list_total_count 는 전체 건수를 알려 주지만 row 는 5건만 옵니다)
+ * 그래서 요청 기간을 5일 단위로 쪼개 받고, 그래도 부족하면 반씩 나눠 다시 받습니다.
+ */
+const MEAL_CHUNK_DAYS = 5
+/** NEIS 인증키(선택). 있으면 KEY 를 붙여 5건 제한 없이 받습니다. */
+const NEIS_API_KEY = process.env.NEIS_API_KEY ?? ''
 const TIMEOUT_MS = 15000
 const TIMETABLE_TIMEOUT_MS = 20000
 /** 시간표를 받아 둘 주 수 (이번 주 + 다음 주) */
@@ -123,13 +131,21 @@ function readRows(body, tag) {
   return Array.isArray(rawRows) ? rawRows : rawRows ? [rawRows] : []
 }
 
-async function fetchNeis(endpoint, tag, params, timeout = TIMETABLE_TIMEOUT_MS) {
+function readTotalCount(body, tag) {
+  const first = body?.[tag]?.[0]
+  const count = Number(first?.head?.[0]?.list_total_count)
+  return Number.isFinite(count) ? count : null
+}
+
+/** 응답 rows 와 함께 head.list_total_count(전체 건수)를 돌려줍니다. */
+async function fetchNeisPage(endpoint, tag, params, timeout = TIMETABLE_TIMEOUT_MS) {
   const url = new URL(endpoint)
   url.searchParams.set('Type', 'json')
   url.searchParams.set('pIndex', '1')
   url.searchParams.set('pSize', '100')
   url.searchParams.set('ATPT_OFCDC_SC_CODE', OFFICE_CODE)
   url.searchParams.set('SD_SCHUL_CODE', SCHOOL_CODE)
+  if (NEIS_API_KEY) url.searchParams.set('KEY', NEIS_API_KEY)
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
   }
@@ -141,13 +157,18 @@ async function fetchNeis(endpoint, tag, params, timeout = TIMETABLE_TIMEOUT_MS) 
       if (!response.ok) throw new Error(`NEIS 응답 오류 (HTTP ${response.status})`)
       const text = await response.text()
       const body = JSON.parse(text)
-      return readRows(body, tag)
+      return { rows: readRows(body, tag), totalCount: readTotalCount(body, tag) }
     } catch (error) {
       lastError = error
       if (attempt < RETRIES) await new Promise((done) => setTimeout(done, 400 * (attempt + 1)))
     }
   }
   throw lastError instanceof Error ? lastError : new Error('NEIS 조회에 실패했습니다.')
+}
+
+async function fetchNeis(endpoint, tag, params, timeout = TIMETABLE_TIMEOUT_MS) {
+  const { rows } = await fetchNeisPage(endpoint, tag, params, timeout)
+  return rows
 }
 
 /* ------------------------------------------------------------------ */
@@ -162,8 +183,17 @@ function splitNutrition(raw) {
     .filter(Boolean)
 }
 
-async function fetchMeals(from, to) {
-  const rows = await fetchNeis(
+/** 두 날짜(YYYY-MM-DD) 사이 일수 */
+function daysBetweenIso(from, to) {
+  return Math.round((isoToUtc(to).getTime() - isoToUtc(from).getTime()) / 86_400_000)
+}
+
+/**
+ * 한 구간(최대 5일)을 조회합니다.
+ * 응답이 5건 제한으로 잘렸으면(totalCount > 실제 행 수) 기간을 반으로 나눠 다시 받습니다.
+ */
+async function fetchMealRowsWithin(from, to) {
+  const { rows, totalCount } = await fetchNeisPage(
     MEAL_ENDPOINT,
     'mealServiceDietInfo',
     {
@@ -173,21 +203,46 @@ async function fetchMeals(from, to) {
     TIMEOUT_MS,
   )
 
+  if (totalCount !== null && totalCount > rows.length && from !== to) {
+    const middle = addDaysIso(from, Math.floor(daysBetweenIso(from, to) / 2))
+    const left = await fetchMealRowsWithin(from, middle)
+    await new Promise((done) => setTimeout(done, 150))
+    const right = await fetchMealRowsWithin(addDaysIso(middle, 1), to)
+    return [...left, ...right]
+  }
   return rows
-    .map((row) => {
-      const date = isoFromCompact(row.MLSV_YMD)
-      if (!date) return null
-      return {
-        date,
-        mealCode: String(row.MMEAL_SC_CODE ?? ''),
-        mealName: String(row.MMEAL_SC_NM ?? '중식').trim() || '중식',
-        dishes: String(row.DDISH_NM ?? '').trim(),
-        calorie: String(row.CAL_INFO ?? '').trim(),
-        nutrition: splitNutrition(row.NTR_INFO),
-      }
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.mealCode.localeCompare(b.mealCode))
+}
+
+async function fetchMeals(from, to) {
+  const collected = []
+  let cursor = from
+  while (cursor <= to) {
+    const chunkLast = addDaysIso(cursor, MEAL_CHUNK_DAYS - 1)
+    const chunkTo = chunkLast > to ? to : chunkLast
+    collected.push(...(await fetchMealRowsWithin(cursor, chunkTo)))
+    if (chunkTo < to) await new Promise((done) => setTimeout(done, 150))
+    cursor = addDaysIso(chunkTo, 1)
+  }
+
+  // 날짜·식사코드 기준 중복 제거 후 정렬
+  const byKey = new Map()
+  for (const row of collected) {
+    const date = isoFromCompact(row.MLSV_YMD)
+    if (!date) continue
+    const meal = {
+      date,
+      mealCode: String(row.MMEAL_SC_CODE ?? ''),
+      mealName: String(row.MMEAL_SC_NM ?? '중식').trim() || '중식',
+      dishes: String(row.DDISH_NM ?? '').trim(),
+      calorie: String(row.CAL_INFO ?? '').trim(),
+      nutrition: splitNutrition(row.NTR_INFO),
+    }
+    byKey.set(`${meal.date}#${meal.mealCode}`, meal)
+  }
+
+  return [...byKey.values()].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.mealCode.localeCompare(b.mealCode),
+  )
 }
 
 async function readJson(path) {
