@@ -112,14 +112,18 @@
   }
 
   body {
-    @apply bg-[#F6FBF8] font-sans text-forest-900 antialiased;
-    word-break: keep-all;
+    @apply bg-[#F6FBF8] font-sans text-forest-900 antialiased;    word-break: keep-all;
     overflow-wrap: break-word;
     background-image:
       radial-gradient(closest-side at 88% -10%, rgba(27, 122, 87, 0.12), transparent 70%),
       radial-gradient(closest-side at 0% 0%, rgba(212, 160, 23, 0.1), transparent 60%);
     background-repeat: no-repeat;
     min-height: 100dvh;
+  }
+
+  /* 본문 범위에서는 색을 지정하지 않은 글자도 탭 톤의 진한 색을 물려받게 합니다. */
+  [data-tone] {
+    color: rgb(var(--tone-900));
   }
 
   ::selection {
