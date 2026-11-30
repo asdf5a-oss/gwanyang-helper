@@ -84,9 +84,9 @@ const PALETTES: Record<HeroTheme, HeroPalette> = {
   // 학생회 — 웜 테라코타/버건디 + 피치·골드
   council: {
     image: 'hero-council.jpg',
-    imageClass: 'object-[76%_55%] opacity-[0.66]',
+    imageClass: 'object-[76%_55%] opacity-[0.72]',
     section: 'bg-[#4A211B] ring-[#6D332A]/50 shadow-[0_18px_44px_-24px_rgba(46,14,10,0.9)]',
-    overlayRight: 'from-[#33110C]/95 via-[#3E1812]/80 to-[#57281F]/22',
+    overlayRight: 'from-[#33110C]/94 via-[#3E1812]/72 to-[#57281F]/16',
     overlayVertical: 'from-[#2B0D09]/80 via-[#2B0D09]/10 to-[#2B0D09]/25',
     topLine: 'from-[#F6B27A] via-[#FBE0C4]/70 to-transparent',
     eyebrowDot: 'bg-[#F6B27A]',
@@ -118,10 +118,10 @@ const PALETTES: Record<HeroTheme, HeroPalette> = {
   // 건의함 — 딥 플럼/바이올렛 + 라벤더·로즈
   suggestions: {
     image: 'hero-suggestions.jpg',
-    imageClass: 'object-[78%_54%] opacity-[0.64]',
+    imageClass: 'object-[74%_62%] opacity-[0.82]',
     section: 'bg-[#3F1F4A] ring-[#5F3269]/50 shadow-[0_18px_44px_-24px_rgba(34,10,42,0.9)]',
-    overlayRight: 'from-[#280D33]/95 via-[#331441]/80 to-[#4C2559]/22',
-    overlayVertical: 'from-[#220C2B]/80 via-[#220C2B]/10 to-[#220C2B]/25',
+    overlayRight: 'from-[#280D33]/94 via-[#331441]/70 to-[#4C2559]/10',
+    overlayVertical: 'from-[#220C2B]/70 via-[#220C2B]/5 to-[#220C2B]/20',
     topLine: 'from-[#D9B8F0] via-[#F5DDE9]/70 to-transparent',
     eyebrowDot: 'bg-[#D9B8F0]',
     eyebrowText: 'text-[#F1DDF7]',
