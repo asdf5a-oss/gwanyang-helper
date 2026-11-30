@@ -435,6 +435,7 @@ export default function SuggestionsPage() {
   return (
     <div className="space-y-4">
       <PageHero
+        theme="suggestions"
         eyebrow="학생 참여"
         title="건의함"
         description="익명으로도, 비밀글로도 편하게 의견을 남겨 주세요."

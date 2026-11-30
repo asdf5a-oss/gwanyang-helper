@@ -513,6 +513,7 @@ export default function MealsPage() {
     <div className="space-y-4">
       {/* ---------- 상단 요약 ---------- */}
       <PageHero
+        theme="meals"
         eyebrow="경기도교육청 NEIS 자동 연동"
         title="급식 · 투표"
         description="오늘 급식 확인하고, 만족도와 먹고 싶은 메뉴를 투표로 모아요."

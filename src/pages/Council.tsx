@@ -342,6 +342,7 @@ export default function CouncilPage() {
   return (
     <div className="space-y-4">
       <PageHero
+        theme="council"
         eyebrow={todayLabel()}
         title="학생회"
         description="학생회가 하는 일과 다가오는 행사 소식"

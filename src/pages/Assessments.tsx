@@ -1256,6 +1256,7 @@ export default function AssessmentsPage() {
     <div className="space-y-4">
       {/* 히어로 */}
       <PageHero
+        theme="assessments"
         eyebrow={todayLabel()}
         title="수행평가 일정"
         description="우리 반 시간표와 함께 D-Day를 놓치지 않게 알려 드려요."

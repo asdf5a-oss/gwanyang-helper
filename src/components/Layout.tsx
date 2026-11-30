@@ -23,6 +23,40 @@ const EMBLEM_SRC = `${import.meta.env.BASE_URL}icons/kwanyang-emblem.png`
 /** 사이드바 상단 배경 — 관양중 캠퍼스 일러스트 */
 const CAMPUS_ILLUSTRATION = `${import.meta.env.BASE_URL}images/campus-illustration.jpg`
 
+/** 탭별 은은한 강조색 — 상단 히어로 테마와 호응하도록 활성 탭 표시에만 씁니다. */
+const TAB_TINTS: Record<TabKey, { pill: string; label: string; icon: string; dot: string }> = {
+  assessments: {
+    pill: 'bg-[#EDF0FF] text-[#2B3270]',
+    label: 'text-[#2B3270]',
+    icon: 'text-[#A5B4F7]',
+    dot: 'bg-[#93A6F2]',
+  },
+  council: {
+    pill: 'bg-[#FDEDE2] text-[#8A3B22]',
+    label: 'text-[#8A3B22]',
+    icon: 'text-[#F2B48E]',
+    dot: 'bg-[#E9966B]',
+  },
+  meals: {
+    pill: 'bg-mint-100 text-forest-800',
+    label: 'text-forest-800',
+    icon: 'text-ginkgo-300',
+    dot: 'bg-ginkgo-400',
+  },
+  'lost-found': {
+    pill: 'bg-[#E1F6F3] text-[#0A4A52]',
+    label: 'text-[#0A4A52]',
+    icon: 'text-[#8CE0D5]',
+    dot: 'bg-[#6FD3C6]',
+  },
+  suggestions: {
+    pill: 'bg-[#F4EAFB] text-[#5A2A6B]',
+    label: 'text-[#5A2A6B]',
+    icon: 'text-[#D3B2EC]',
+    dot: 'bg-[#C398E0]',
+  },
+}
+
 export const TABS: { key: TabKey; label: string; icon: typeof IconClipboard }[] = [
   { key: 'assessments', label: '수행평가', icon: IconClipboard },
   { key: 'council', label: '학생회', icon: IconMegaphone },
@@ -234,9 +268,16 @@ export function Layout({
                     : 'text-mint-100/80 hover:bg-white/10 hover:text-white',
                 )}
               >
-                <Icon width={19} height={19} className={active ? 'text-ginkgo-300' : ''} />
+                <Icon width={19} height={19} className={active ? TAB_TINTS[item.key].icon : ''} />
                 {item.label}
-                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-ginkgo-400" />}
+                {active && (
+                  <span
+                    className={classNames(
+                      'ml-auto h-1.5 w-1.5 rounded-full',
+                      TAB_TINTS[item.key].dot,
+                    )}
+                  />
+                )}
               </button>
             )
           })}
@@ -346,7 +387,7 @@ export function Layout({
                 <span
                   className={classNames(
                     'flex h-8 w-full max-w-14 items-center justify-center rounded-full transition-colors',
-                    active ? 'bg-mint-100 text-forest-800' : 'text-slate-400',
+                    active ? TAB_TINTS[item.key].pill : 'text-slate-400',
                   )}
                 >
                   <Icon width={19} height={19} strokeWidth={active ? 2.1 : 1.8} />
@@ -354,7 +395,7 @@ export function Layout({
                 <span
                   className={classNames(
                     'whitespace-nowrap text-[10px] font-semibold tracking-[-0.02em]',
-                    active ? 'text-forest-800' : 'text-slate-400',
+                    active ? TAB_TINTS[item.key].label : 'text-slate-400',
                   )}
                 >
                   {item.label}

@@ -539,6 +539,7 @@ export default function LostFoundPage() {
   return (
     <div className="space-y-4">
       <PageHero
+        theme="lostfound"
         eyebrow="분실물 센터"
         title="분실물 찾기"
         description="잃어버린 물건과 주운 물건을 한눈에 확인하세요."
