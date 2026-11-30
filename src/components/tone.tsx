@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 
 /**
  * 탭별 테마 톤.
- * index.css 의 `[data-tone='…']` 블록이 --tone-*/--mint-* 변수를 바꾸고,
+ * index.css 의 `[data-tone='…']` 블록이 --tone-* 와 --mint-* 변수를 바꾸고,
  * 본문의 모든 `tone-*` 클래스가 그 색을 따라갑니다.
  */
 export type Tone = 'meals' | 'assessments' | 'council' | 'lostfound' | 'suggestions'
