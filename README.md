@@ -249,7 +249,11 @@ gwanyang-helper/
 │  ├─ components/
 │  │  ├─ Layout.tsx          # 하단 탭(5개) / 데스크톱 사이드바 / 프로필·로그인 버튼 / 앱 설치 안내
 │  │  ├─ LoginModal.tsx      # 역할 로그인·학생 정보·내 프로필·학생회 임원 관리
-│  │  ├─ ui.tsx              # 배지·버튼·모달·폼 요소
+│  │  ├─ ui.tsx              # 배지·버튼·모달·폼 요소 (탭 톤 tone-* 클래스 사용)
+│  │  ├─ tone.tsx            # 탭 테마 톤 타입·ToneProvider (모달까지 톤 전달)
+│  │  ├─ PageHero.tsx        # 탭별 히어로 팔레트·일러스트
+│  │  ├─ SchedulePanel.tsx   # NEIS 학사일정·가정통신문 카드
+│  │  ├─ FinalsPanel.tsx     # 기말고사 일정·시간표·범위 카드
 │  │  ├─ Toast.tsx
 │  │  └─ icons.tsx
 │  ├─ lib/
@@ -276,6 +280,19 @@ gwanyang-helper/
 ---
 
 ## 🧪 검증 결과
+
+### 탭별 본문 컬러까지 톤 통일 (2026-11-30)
+- 히어로만 5색이고 본문은 포레스트 그린이던 문제 → 탭 테마 색을 CSS 변수(`--tone-50`~`--tone-900`, `--mint-*`)로 정의하고 Tailwind `tone` 색상과 연결
+  - `index.css`의 `[data-tone='…']` 블록이 탭별 값(수행평가 네이비 `#171B45` · 학생회 테라코타 `#4A211B` · 분실물 틸 `#0C3A44` · 건의함 플럼 `#3F1F4A` · 급식 포레스트)을 갖고, `tone-700`·`text-tone-800`·`ring-tone-200` 같은 클래스가 그 값을 따라감 (투명도 수정자 `/40`도 동작)
+- `Layout`이 본문 영역에 `data-tone`을 걸고, `ToneProvider`(components/tone.tsx)가 열린 탭의 톤을 전달 → body로 포털되는 모달도 `data-tone`을 직접 붙여 같은 톤 유지
+- 상단 헤더·사이드바·로그인/설치 안내 모달은 앱 틀이라 포레스트 그린 고정
+- 바꾼 요소: 필터 칩(전체·예정·진행 중·완료 / 찾아요·습득했어요·해결완료 / 검토중·반영완료·분류), 활성 버튼·primary/soft/ghost 버튼, 상태 배지·카테고리 배지, D-day 칩, 시험 시간표 머리글·시험 과목 칸·오늘 칸, 학년·반 선택, 검색 포커스 링, 체크박스, 빈 상태·섹션 제목, 등록/작성/답변 모달의 버튼·선택 칩, 학생회 '다가오는 일정' 카드 테두리
+- 상태 의미가 있는 빨강(D-DAY·마감)·회색(완료)과 학교 상징 골드(은행잎·임박 안내)는 가독성을 위해 유지
+- 기말고사 표 안내 문구 '초록 칸만' → '색이 있는 칸만' (탭 색에 따라 달라지므로)
+- `public/sw.js` CACHE `v10` → `v11`
+- 검증: 4개 탭 본문에서 계산된 색·테두리를 전수 스캔 → 포레스트 팔레트(`#0A2E22`·`#0F4231`·`#124E39`·`#1B7A57` 등) 잔존 0건 (급식 탭만 258건 = 의도된 기존 색)
+- 스크린샷: `docs/preview-360-compare.png`(360px 5탭 · 히어로 행 + 본문 행), `docs/preview-360-<tab>.png`, 모달 확인 `browser/suggestions-modal-*.png`
+- GitHub Actions 배포 run 46337697498·46337966534 → 성공
 
 ### 탭별 히어로 컬러·메인 이미지 분리 (2026-11-30)
 - 4개 탭 일러스트 신규 생성(`images` CLI) → `public/images/hero-assessments.jpg`(1600×800, 125KB) · `hero-council.jpg`(1600×800, 195KB) · `hero-lostfound.jpg`(1600×800, 171KB) · `hero-suggestions.jpg`(1600×800, 156KB)
