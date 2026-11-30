@@ -86,7 +86,7 @@ const PALETTES: Record<HeroTheme, HeroPalette> = {
     image: 'hero-council.jpg',
     imageClass: 'object-[76%_55%] opacity-[0.72]',
     section: 'bg-[#4A211B] ring-[#6D332A]/50 shadow-[0_18px_44px_-24px_rgba(46,14,10,0.9)]',
-    overlayRight: 'from-[#33110C]/94 via-[#3E1812]/72 to-[#57281F]/16',
+    overlayRight: 'from-[#33110C]/95 via-[#3E1812]/82 to-[#57281F]/16',
     overlayVertical: 'from-[#2B0D09]/80 via-[#2B0D09]/10 to-[#2B0D09]/25',
     topLine: 'from-[#F6B27A] via-[#FBE0C4]/70 to-transparent',
     eyebrowDot: 'bg-[#F6B27A]',
@@ -201,6 +201,8 @@ export function PageHero({
           palette.overlayVertical,
         )}
       />
+      {/* 하단 안전 띠 — 통계 카드·footnote 글자가 밝은 일러스트 위에 올라가도 읽히도록 */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
       {/* 교표 워터마크 */}
       <img
         src={EMBLEM_SRC}
