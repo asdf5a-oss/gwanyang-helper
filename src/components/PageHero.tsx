@@ -84,9 +84,9 @@ const PALETTES: Record<HeroTheme, HeroPalette> = {
   // 학생회 — 웜 테라코타/버건디 + 피치·골드
   council: {
     image: 'hero-council.jpg',
-    imageClass: 'object-[76%_55%] opacity-[0.72]',
+    imageClass: 'object-[76%_55%] opacity-[0.68]',
     section: 'bg-[#4A211B] ring-[#6D332A]/50 shadow-[0_18px_44px_-24px_rgba(46,14,10,0.9)]',
-    overlayRight: 'from-[#33110C]/95 via-[#3E1812]/82 to-[#57281F]/16',
+    overlayRight: 'from-[#33110C]/95 via-[#3E1812]/85 to-[#57281F]/24',
     overlayVertical: 'from-[#2B0D09]/80 via-[#2B0D09]/10 to-[#2B0D09]/25',
     topLine: 'from-[#F6B27A] via-[#FBE0C4]/70 to-transparent',
     eyebrowDot: 'bg-[#F6B27A]',
@@ -247,7 +247,7 @@ export function PageHero({
             {description && (
               <p
                 className={classNames(
-                  'mt-1.5 max-w-[34rem] text-[12.5px] leading-relaxed',
+                  'mt-1.5 max-w-[34rem] text-[12.5px] leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]',
                   palette.description,
                 )}
               >
