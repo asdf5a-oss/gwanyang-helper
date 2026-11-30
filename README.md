@@ -97,6 +97,9 @@ Supabase를 연결하지 않아도 **관양중학교 예시 데이터로 바로 
 ### 공통
 - PWA: `manifest.json`, 아이콘, `apple-touch-icon`, 서비스워커(오프라인 앱 셸)
 - 관양중학교 공식 교표(방패·은행잎) 로고와 **포레스트 그린 + 은행잎 골드** 대표색 테마, Pretendard 웹폰트
+- 탭별 히어로 테마(`PageHero`의 `theme`): 카드 틀·교표·은행잎·유리 카드는 그대로 두고 배경색·오버레이·포인트 컬러·메인 일러스트만 탭마다 분리
+  - 오늘·급식 = 포레스트 그린/골드 · 수행평가 = 딥 인디고/스카이 · 학생회 = 테라코타/피치 · 분실물 = 딥 틸/아쿠아 · 건의함 = 딥 플럼/라벤더
+  - 모바일 하단 탭·데스크톱 사이드바의 활성 표시도 같은 계열의 옅은 색으로 호응
 - Supabase 미연결 시 `localStorage` 데모 모드로 자동 동작
 
 ---
@@ -239,6 +242,7 @@ gwanyang-helper/
 │  ├─ meals.json             # NEIS 급식 스냅샷 (Actions 자동 갱신)
 │  ├─ timetable.json         # 학년·반별 주간 시간표 + 학년별 교과목 (Actions 자동 갱신)
 │  ├─ schedule.json          # NEIS 학사일정 + 가정통신문(시험 안내) (Actions 자동 갱신)
+│  ├─ images/                 # 탭별 히어로 일러스트 (campus-illustration · hero-assessments/council/lostfound/suggestions)
 │  └─ icons/                 # 192·512·maskable·apple-touch 아이콘
 ├─ src/
 │  ├─ App.tsx                # 해시 라우팅 + 5개 탭
@@ -273,6 +277,18 @@ gwanyang-helper/
 
 ## 🧪 검증 결과
 
+### 탭별 히어로 컬러·메인 이미지 분리 (2026-11-30)
+- 4개 탭 일러스트 신규 생성(`images` CLI) → `public/images/hero-assessments.jpg`(1600×800, 125KB) · `hero-council.jpg`(1600×800, 195KB) · `hero-lostfound.jpg`(1600×800, 171KB) · `hero-suggestions.jpg`(1600×800, 156KB)
+  - 공통 구도: 사물은 오른쪽, 왼쪽은 텍스트 자리로 비우고 글자 없음. 생성 후 눈으로 검수하고 1600px·JPEG q82로 용량 정리
+- `PageHero`에 `theme` prop(`meals` | `assessments` | `council` | `lostfound` | `suggestions`) 도입 — 카드 틀·교표 워터마크·은행잎·유리 통계 카드는 공통, 배경색/그라데이션/상단 포인트 라인/eyebrow/통계 카드 틴트만 분리
+- 밝은 일러스트 위 글자 가독성을 위해 하단 안전 띠(검정 45%→투명)와 설명 글자 그림자 추가
+- `Layout.tsx` 모바일 하단 탭·데스크톱 사이드바 활성 표시를 탭별 옅은 색으로 매칭(전체 화이트·미니멀 톤 유지)
+- 부수 수정: `.app-main`의 `max-width:100%`가 `max-w-3xl`을 덮어 데스크톱에서 본문이 화면 끝까지 늘어나던 문제 → `lg` 이상에서 `max-width:48rem`로 복원
+- `public/sw.js` CACHE `v9` → `v10`
+- `GITHUB_PAGES=true npm run build` → 오류 0 (css 57.6KB / js 307KB)
+- GitHub Actions 배포 run 46332214852 → 성공
+- 360px·1280px에서 5개 탭 확인: `document.scrollWidth == innerWidth`(360/1280) → 페이지 가로 넘침 0 (수험 시간표·학생회 카드의 가로 스크롤 영역만 내부에서 넘침)
+- 스크린샷: `docs/preview-360-compare.png`(360px 5탭), `docs/preview-360-<tab>.png`, `docs/preview-hero-compare.png`(히어로 비교)
 ### 2026 2학기 기말고사(2차 정기시험) 일정·시간표·시험범위 (2026-11-28)
 - 공지 원문 확인: 가정통신문 724번(1·2학년)·717번(3학년) PDF 2건 내려받아 표 그대로 대조
   - `downloads/관양중-2026-2학기-2차정기시험-안내-1,2학년.pdf`, `downloads/관양중-2026-2학기-2차정기시험-안내-3학년.pdf`
