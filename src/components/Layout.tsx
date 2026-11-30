@@ -13,6 +13,7 @@ import {
   IconBox,
 } from './icons'
 import { LoginModal } from './LoginModal'
+import { ToneProvider, type Tone } from './tone'
 import { Badge, Button, Modal } from './ui'
 
 export type TabKey = 'assessments' | 'council' | 'meals' | 'lost-found' | 'suggestions'
@@ -200,10 +201,13 @@ function InstallGuideModal({ open, onClose }: { open: boolean; onClose: () => vo
 
 export function Layout({
   tab,
+  tone,
   onNavigate,
   children,
 }: {
   tab: TabKey
+  /** 본문에 적용할 탭 테마 톤 — 상단바·사이드바 같은 앱 틀은 포레스트 그린을 유지합니다. */
+  tone: Tone
   onNavigate: (key: TabKey) => void
   children: ReactNode
 }) {
@@ -366,7 +370,8 @@ export function Layout({
 
       {/* ---------- 본문 ---------- */}
       <div className="min-w-0 max-w-full lg:pl-[268px]">
-        <div className="app-main mx-auto w-full max-w-3xl px-4 sm:px-6">
+        {/* 이 범위 안에서는 tone-* 클래스가 선택된 탭의 색으로 칠해집니다. */}
+        <div data-tone={tone} className="app-main mx-auto w-full max-w-3xl px-4 sm:px-6">
           {children}
         </div>
       </div>
@@ -406,8 +411,11 @@ export function Layout({
         </div>
       </nav>
 
-      <InstallGuideModal open={installOpen} onClose={() => setInstallOpen(false)} />
-      <LoginModal />
+      {/* 앱 틀(설치 안내·로그인)은 탭과 무관하게 포레스트 그린 톤으로 고정합니다. */}
+      <ToneProvider tone="meals">
+        <InstallGuideModal open={installOpen} onClose={() => setInstallOpen(false)} />
+        <LoginModal />
+      </ToneProvider>
     </div>
   )
 }

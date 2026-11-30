@@ -23,10 +23,10 @@ function DdayChip({ event }: { event: ScheduleEvent }) {
     tone === 'today'
       ? 'bg-rose-600 text-white'
       : tone === 'soon'
-        ? 'bg-ginkgo-400 text-forest-900'
+        ? 'bg-ginkgo-400 text-tone-900'
         : tone === 'past'
           ? 'bg-slate-100 text-slate-400'
-          : 'bg-mint-200 text-forest-700'
+          : 'bg-mint-200 text-tone-700'
   return (
     <span className={classNames('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold leading-none', color)}>
       {label}
@@ -83,7 +83,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
           href="https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?bbsId=1530&mi=3967"
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-forest-700 underline decoration-forest-200 underline-offset-2"
+          className="font-semibold text-tone-700 underline decoration-tone-200 underline-offset-2"
         >
           여기
         </a>
@@ -94,16 +94,16 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
 
   return (
     <section className="relative overflow-hidden rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-forest-500 via-mint-200 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-tone-500 via-mint-200 to-transparent" />
 
       {/* 헤더 */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-forest-600">
+          <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-tone-600">
             <IconCalendar width={12} height={12} />
             자동 연동 · 학사일정 · 가정통신문
           </p>
-          <h2 className="mt-1 text-[15.5px] font-bold leading-snug text-forest-900">
+          <h2 className="mt-1 text-[15.5px] font-bold leading-snug text-tone-900">
             다가오는 학교 일정
           </h2>
         </div>
@@ -128,7 +128,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[12.5px]">{style.emoji}</span>
-                  <span className="text-[13px] font-bold text-forest-900">{event.name}</span>
+                  <span className="text-[13px] font-bold text-tone-900">{event.name}</span>
                   <span
                     className={classNames(
                       'rounded-full px-1.5 py-0.5 text-[9.5px] font-bold leading-none',
@@ -159,7 +159,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
       {events.length > 4 && (
         <button
           onClick={() => setShowAllEvents((prev) => !prev)}
-          className="mt-2 w-full rounded-lg py-1 text-[11px] font-semibold text-forest-600 hover:underline"
+          className="mt-2 w-full rounded-lg py-1 text-[11px] font-semibold text-tone-600 hover:underline"
         >
           {showAllEvents ? '접기' : `학사일정 ${events.length - 4}건 더 보기`}
         </button>
@@ -174,7 +174,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
       {/* 정기시험·수행평가 가정통신문 */}
       <div className="mt-3.5 border-t border-slate-100 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <p className="text-[12px] font-bold text-forest-900">📝 시험 · 평가 가정통신문</p>
+          <p className="text-[12px] font-bold text-tone-900">📝 시험 · 평가 가정통신문</p>
           <span className="text-[10px] font-semibold text-slate-400">
             {data.source.notices === 'homepage' ? '홈페이지 자동 수집' : '저장본'}
           </span>
@@ -193,7 +193,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
                   href={notice.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-start gap-2 rounded-xl bg-white px-2.5 py-2 ring-1 ring-slate-200/80 transition hover:bg-forest-50/60 hover:ring-forest-200"
+                  className="group flex items-start gap-2 rounded-xl bg-white px-2.5 py-2 ring-1 ring-slate-200/80 transition hover:bg-tone-50/60 hover:ring-tone-200"
                 >
                   <span
                     className={classNames(
@@ -206,7 +206,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
                     {notice.kindLabel}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] font-semibold leading-snug text-forest-900 group-hover:underline">
+                    <span className="block text-[12.5px] font-semibold leading-snug text-tone-900 group-hover:underline">
                       {notice.title}
                     </span>
                     <span className="mt-0.5 block text-[10.5px] text-slate-400">
@@ -215,7 +215,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
                       {notice.grades.length > 0 ? ` · ${gradesLabel(notice.grades)}` : ''}
                     </span>
                   </span>
-                  <IconLink width={13} height={13} className="mt-1 shrink-0 text-slate-300 group-hover:text-forest-600" />
+                  <IconLink width={13} height={13} className="mt-1 shrink-0 text-slate-300 group-hover:text-tone-600" />
                 </a>
               </li>
             ))}
@@ -236,7 +236,7 @@ export function SchedulePanel({ myGrade }: { myGrade: number | null }) {
           href="https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?bbsId=1530&mi=3967"
           target="_blank"
           rel="noreferrer"
-          className="hover:text-forest-700 hover:underline"
+          className="hover:text-tone-700 hover:underline"
         >
           관양중 가정통신문 전체 보기 →
         </a>

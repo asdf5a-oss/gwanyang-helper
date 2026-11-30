@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Layout, TABS, type TabKey } from './components/Layout'
+import { ToneProvider, type Tone } from './components/tone'
 import { ToastProvider } from './components/Toast'
 import { AuthProvider } from './lib/auth'
 import AssessmentsPage from './pages/Assessments'
@@ -14,8 +15,18 @@ function readTab(): TabKey {
   return found ? found.key : 'assessments'
 }
 
+/** 탭 키 → 테마 톤 (히어로 팔레트와 같은 이름) */
+export const TAB_TONE: Record<TabKey, Tone> = {
+  assessments: 'assessments',
+  council: 'council',
+  meals: 'meals',
+  'lost-found': 'lostfound',
+  suggestions: 'suggestions',
+}
+
 export default function App() {
   const [tab, setTab] = useState<TabKey>(readTab)
+  const tone = TAB_TONE[tab]
 
   useEffect(() => {
     const onHashChange = () => {
@@ -35,12 +46,14 @@ export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-        <Layout tab={tab} onNavigate={navigate}>
-          {tab === 'assessments' && <AssessmentsPage />}
-          {tab === 'council' && <CouncilPage />}
-          {tab === 'meals' && <MealsPage />}
-          {tab === 'lost-found' && <LostFoundPage />}
-          {tab === 'suggestions' && <SuggestionsPage />}
+        <Layout tab={tab} tone={tone} onNavigate={navigate}>
+          <ToneProvider tone={tone}>
+            {tab === 'assessments' && <AssessmentsPage />}
+            {tab === 'council' && <CouncilPage />}
+            {tab === 'meals' && <MealsPage />}
+            {tab === 'lost-found' && <LostFoundPage />}
+            {tab === 'suggestions' && <SuggestionsPage />}
+          </ToneProvider>
         </Layout>
       </ToastProvider>
     </AuthProvider>

@@ -1,6 +1,7 @@
 import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { classNames } from '../lib/utils'
+import { useTone } from './tone'
 import { IconX } from './icons'
 
 /* ------------------------------- Badge ------------------------------- */
@@ -8,14 +9,14 @@ import { IconX } from './icons'
 type BadgeTone = 'brand' | 'mint' | 'gray' | 'green' | 'gold' | 'red' | 'outline' | 'purple'
 
 const badgeTones: Record<BadgeTone, string> = {
-  brand: 'bg-forest-700 text-white',
-  mint: 'bg-mint-200 text-forest-700',
+  brand: 'bg-tone-700 text-white',
+  mint: 'bg-mint-200 text-tone-700',
   gray: 'bg-slate-100 text-slate-600',
-  green: 'bg-forest-100 text-forest-800 ring-1 ring-forest-200/70',
+  green: 'bg-tone-100 text-tone-800 ring-1 ring-tone-200/70',
   gold: 'bg-ginkgo-100 text-ginkgo-700',
   red: 'bg-rose-100 text-rose-700',
   purple: 'bg-violet-100 text-violet-700',
-  outline: 'border border-forest-200 text-forest-700 bg-white',
+  outline: 'border border-tone-200 text-tone-700 bg-white',
 }
 
 export function Badge({
@@ -47,11 +48,11 @@ type ButtonSize = 'sm' | 'md'
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-forest-700 text-white shadow-sm hover:bg-forest-600 active:bg-forest-800 disabled:bg-forest-300',
-  soft: 'bg-mint-100 text-forest-600 hover:bg-forest-50 active:bg-mint-300 border border-mint-200',
-  ghost: 'text-forest-700 hover:bg-forest-50 active:bg-forest-100',
+    'bg-tone-700 text-white shadow-sm hover:bg-tone-600 active:bg-tone-800 disabled:bg-tone-300',
+  soft: 'bg-mint-100 text-tone-600 hover:bg-tone-50 active:bg-mint-300 border border-mint-200',
+  ghost: 'text-tone-700 hover:bg-tone-50 active:bg-tone-100',
   danger: 'bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-100',
-  white: 'bg-white text-forest-800 border border-forest-100 shadow-sm hover:bg-forest-50',
+  white: 'bg-white text-tone-800 border border-tone-100 shadow-sm hover:bg-tone-50',
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -101,6 +102,8 @@ export function Modal({
   /** 상단 배너(이미지 + 교표). 주면 기본 헤더 대신 배너 아래에 제목·설명을 놓습니다. */
   hero?: ReactNode
 }) {
+  const tone = useTone()
+
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -118,12 +121,16 @@ export function Modal({
   if (!open) return null
 
   /* body 에 바로 렌더링 — 상위 요소의 transform/filter/backdrop-filter 때문에
-     fixed 가 엉뚱한 기준을 잡아 모달이 화면 밖으로 밀리는 것을 막습니다. */
+     fixed 가 엉뚱한 기준을 잡아 모달이 화면 밖으로 밀리는 것을 막습니다.
+     포털로 빠지면 CSS 변수 상속이 끊기므로, 열린 탭의 톤을 data-tone 으로 직접 붙여 줍니다. */
   return createPortal(
-    <div className="safe-top fixed inset-0 z-[70] flex items-end justify-center overflow-x-hidden sm:items-center">
+    <div
+      data-tone={tone ?? undefined}
+      className="safe-top fixed inset-0 z-[70] flex items-end justify-center overflow-x-hidden sm:items-center"
+    >
       <button
         aria-label="닫기"
-        className="absolute inset-0 bg-forest-900/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-tone-900/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div className="safe-bottom relative z-10 mx-auto box-border flex max-h-full w-[calc(100vw-1.5rem)] min-w-0 max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-3xl">
@@ -134,20 +141,20 @@ export function Modal({
               <button
                 onClick={onClose}
                 aria-label="닫기"
-                className="absolute right-3 top-3 rounded-full bg-forest-900/45 p-1.5 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-forest-900/65"
+                className="absolute right-3 top-3 rounded-full bg-tone-900/45 p-1.5 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-tone-900/65"
               >
                 <IconX width={17} height={17} />
               </button>
             </div>
             <div className="shrink-0 px-5 pb-1 pt-[26px]">
-              <h2 className="text-[17px] font-bold leading-snug text-forest-900">{title}</h2>
+              <h2 className="text-[17px] font-bold leading-snug text-tone-900">{title}</h2>
               {description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p>}
             </div>
           </>
         ) : (
           <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="text-base font-bold text-forest-900">{title}</h2>
+              <h2 className="text-base font-bold text-tone-900">{title}</h2>
               {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
             </div>
             <button
@@ -174,7 +181,7 @@ export function Modal({
 /* ------------------------------- Form -------------------------------- */
 
 export const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-forest-900 placeholder:text-slate-400 focus:border-forest-400 focus:outline-none focus:ring-2 focus:ring-mint-200'
+  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-tone-900 placeholder:text-slate-400 focus:border-tone-400 focus:outline-none focus:ring-2 focus:ring-mint-200'
 
 export const labelClass = 'mb-1.5 block text-[12px] font-semibold text-slate-600'
 
@@ -239,15 +246,15 @@ export function Checkbox({
   description?: string
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 transition hover:border-forest-300">
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 transition hover:border-tone-300">
       <input
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-forest-500 accent-forest-500"
+        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-tone-500 accent-tone-500"
       />
       <span>
-        <span className="block text-[13px] font-semibold text-forest-800">{label}</span>
+        <span className="block text-[13px] font-semibold text-tone-800">{label}</span>
         {description && <span className="mt-0.5 block text-[11px] text-slate-500">{description}</span>}
       </span>
     </label>
@@ -271,8 +278,8 @@ export function Chip({
       className={classNames(
         'shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition',
         active
-          ? 'bg-forest-700 text-white shadow-sm'
-          : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-forest-50 hover:text-forest-800',
+          ? 'bg-tone-700 text-white shadow-sm'
+          : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-tone-50 hover:text-tone-800',
       )}
     >
       {children}
@@ -294,11 +301,11 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 px-6 py-12 text-center">
       {icon && (
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-mint-100 text-forest-500">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-mint-100 text-tone-500">
           {icon}
         </div>
       )}
-      <p className="text-sm font-semibold text-forest-800">{title}</p>
+      <p className="text-sm font-semibold text-tone-800">{title}</p>
       {description && <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -317,7 +324,7 @@ export function SectionHeading({
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
-        <h2 className="text-[15px] font-bold text-forest-900">{title}</h2>
+        <h2 className="text-[15px] font-bold text-tone-900">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
       </div>
       {right}

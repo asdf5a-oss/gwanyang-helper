@@ -211,7 +211,7 @@ function CouncilCard({
   onStatusChange: (post: CouncilPost, status: CouncilStatus) => void
 }) {
   return (
-    <article className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-forest-200">
+    <article className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-tone-200">
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge tone="brand">{post.category}</Badge>
         <Badge tone={statusTone[post.status]}>{post.status}</Badge>
@@ -222,7 +222,7 @@ function CouncilCard({
           </span>
         )}
       </div>
-      <h3 className="mt-2 text-[15px] font-bold leading-snug text-forest-900">{post.title}</h3>
+      <h3 className="mt-2 text-[15px] font-bold leading-snug text-tone-900">{post.title}</h3>
       <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-slate-600">
         {post.content}
       </p>
@@ -239,7 +239,7 @@ function CouncilCard({
           <select
             value={post.status}
             onChange={(event) => onStatusChange(post, event.target.value as CouncilStatus)}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-forest-800 focus:border-forest-400 focus:outline-none"
+            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-tone-800 focus:border-tone-400 focus:outline-none"
           >
             {COUNCIL_STATUSES.map((status) => (
               <option key={status} value={status}>
@@ -377,7 +377,7 @@ export default function CouncilPage() {
               return (
                 <div
                   key={post.id}
-                  className="w-[220px] shrink-0 rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100"
+                  className="w-[220px] shrink-0 rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-tone-100"
                 >
                   <div className="flex items-center justify-between">
                     <Badge tone="mint">{post.category}</Badge>
@@ -387,14 +387,14 @@ export default function CouncilPage() {
                         info.tone === 'urgent'
                           ? 'bg-rose-600 text-white'
                           : info.tone === 'soon'
-                            ? 'bg-ginkgo-400 text-forest-900'
-                            : 'bg-mint-200 text-forest-600',
+                            ? 'bg-ginkgo-400 text-tone-900'
+                            : 'bg-mint-200 text-tone-600',
                       )}
                     >
                       {info.label}
                     </span>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-[13.5px] font-bold leading-snug text-forest-900">
+                  <p className="mt-2 line-clamp-2 text-[13.5px] font-bold leading-snug text-tone-900">
                     {post.title}
                   </p>
                   <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-slate-500">

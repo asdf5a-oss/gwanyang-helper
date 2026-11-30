@@ -34,7 +34,7 @@ function DayDday({ iso }: { iso: string }) {
         ? 'bg-rose-100 text-rose-700'
         : diff <= 7
           ? 'bg-ginkgo-100 text-ginkgo-700'
-          : 'bg-mint-200 text-forest-700'
+          : 'bg-mint-200 text-tone-700'
   return (
     <span className={classNames('mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[9.5px] font-bold leading-none', tone)}>
       {diff === 0 ? '오늘' : `D-${diff}`}
@@ -79,7 +79,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
           <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-ginkgo-700">
             📝 2학기 기말고사 · 2차 정기시험
           </p>
-          <h2 className="mt-1 text-[15.5px] font-bold leading-snug text-forest-900">
+          <h2 className="mt-1 text-[15.5px] font-bold leading-snug text-tone-900">
             {grade}학년 시험 일정 · 시간표 · 범위
           </h2>
           <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
@@ -95,10 +95,10 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
               dday.tone === 'urgent'
                 ? 'bg-rose-600 text-white'
                 : dday.tone === 'soon'
-                  ? 'bg-ginkgo-400 text-forest-900'
+                  ? 'bg-ginkgo-400 text-tone-900'
                   : dday.tone === 'closed'
                     ? 'bg-slate-200 text-slate-500'
-                    : 'bg-mint-200 text-forest-700',
+                    : 'bg-mint-200 text-tone-700',
             )}
           >
             {dday.label}
@@ -134,19 +134,19 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
 
       {/* 시험 시간표 */}
       <div className="mt-3.5">
-        <p className="text-[12px] font-bold text-forest-900">🕘 시험 시간표</p>
+        <p className="text-[12px] font-bold text-tone-900">🕘 시험 시간표</p>
         <div className="mt-1.5 overflow-x-auto">
           <table className="w-full min-w-[330px] border-separate border-spacing-0 text-[11.5px]">
             <thead>
               <tr>
-                <th className="w-11 rounded-l-xl bg-forest-800 py-1.5 text-[10px] font-semibold text-mint-100/90">
+                <th className="w-11 rounded-l-xl bg-tone-800 py-1.5 text-[10px] font-semibold text-mint-100/90">
                   교시
                 </th>
                 {finals.days.map((day, index) => (
                   <th
                     key={day.date}
                     className={classNames(
-                      'bg-forest-800 px-1 py-1.5 text-center align-middle text-[10.5px] font-semibold text-white',
+                      'bg-tone-800 px-1 py-1.5 text-center align-middle text-[10.5px] font-semibold text-white',
                       index === finals.days.length - 1 && 'rounded-r-xl',
                     )}
                   >
@@ -179,7 +179,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
                           className={classNames(
                             'rounded-lg px-1 py-2 text-center text-[11.5px] leading-tight',
                             isExam
-                              ? 'bg-mint-100 font-bold text-forest-900 ring-1 ring-forest-200'
+                              ? 'bg-mint-100 font-bold text-tone-900 ring-1 ring-tone-200'
                               : 'bg-slate-50 font-medium text-slate-400',
                           )}
                         >
@@ -194,7 +194,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
           </table>
         </div>
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
-          초록 칸만 시험 과목이에요. 1교시는 자기주도학습(시험 아님)입니다.
+          색이 있는 칸만 시험 과목이에요. 1교시는 자기주도학습(시험 아님)입니다.
         </p>
       </div>
 
@@ -205,7 +205,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
             key={day.date}
             className="flex items-center gap-2 rounded-xl bg-slate-50 px-2.5 py-1.5 text-[11.5px]"
           >
-            <span className="w-[86px] shrink-0 font-bold text-forest-800">
+            <span className="w-[86px] shrink-0 font-bold text-tone-800">
               {shortDate(day.date)}({weekdayOf(day.date)})
             </span>
             <span className="min-w-0 flex-1 text-slate-600">{subjectsOnDay(day).join(' · ')}</span>
@@ -220,7 +220,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
 
       {/* 시험 범위 */}
       <div className="mt-3.5">
-        <p className="text-[12px] font-bold text-forest-900">📚 과목별 시험 범위</p>
+        <p className="text-[12px] font-bold text-tone-900">📚 과목별 시험 범위</p>
         <div className="mt-1.5 space-y-1.5">
           {finals.scopes.map((row) => {
             const slot = slotOfSubject(grade, row.subject)
@@ -233,7 +233,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
                   <Badge tone="mint">{row.subject}</Badge>
                   {slot && <span className="text-[10.5px] font-semibold text-slate-400">{slot}</span>}
                 </div>
-                <p className="mt-1.5 whitespace-pre-line text-[12px] leading-relaxed text-forest-900/85">
+                <p className="mt-1.5 whitespace-pre-line text-[12px] leading-relaxed text-tone-900/85">
                   {row.scope}
                 </p>
               </div>
@@ -259,7 +259,7 @@ export function FinalsPanel({ myGrade, locked }: { myGrade: Grade; locked: boole
           href={finals.notice.url}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[11.5px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50"
+          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[11.5px] font-semibold text-tone-700 ring-1 ring-slate-200 transition hover:bg-tone-50"
         >
           <IconLink width={13} height={13} />
           가정통신문 원문

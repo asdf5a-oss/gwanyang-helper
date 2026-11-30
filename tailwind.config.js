@@ -4,7 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 관양중학교 교표의 진녹색(포레스트 그린) — 주 색상
+        /*
+         * 탭별 테마 색 `tone` — 값은 index.css 의 data-tone 범위에서 바뀌는 CSS 변수입니다.
+         * 같은 클래스(bg-tone-700)라도 탭이 바뀌면 그 탭의 톤으로 칠해지므로,
+         * 본문 버튼·칩·배지·표가 히어로 색과 자동으로 맞습니다.
+         */
+        tone: {
+          50: 'rgb(var(--tone-50) / <alpha-value>)',
+          100: 'rgb(var(--tone-100) / <alpha-value>)',
+          200: 'rgb(var(--tone-200) / <alpha-value>)',
+          300: 'rgb(var(--tone-300) / <alpha-value>)',
+          400: 'rgb(var(--tone-400) / <alpha-value>)',
+          500: 'rgb(var(--tone-500) / <alpha-value>)',
+          600: 'rgb(var(--tone-600) / <alpha-value>)',
+          700: 'rgb(var(--tone-700) / <alpha-value>)',
+          800: 'rgb(var(--tone-800) / <alpha-value>)',
+          900: 'rgb(var(--tone-900) / <alpha-value>)',
+        },
+        // 관양중학교 교표의 진녹색(포레스트 그린) — 주 색상 (앱 틀·상단바 등 고정 크롬)
         forest: {
           50: '#F1FAF5',
           100: '#DCF3E7',
@@ -28,12 +45,12 @@ export default {
           600: '#B0820E',
           700: '#8A6508',
         },
-        // 연한 민트그린 틴트 — 배지·카드 배경
+        // 연한 민트그린 틴트 — 배지·카드 배경 (탭별 톤에 맞춰 CSS 변수로 바뀜)
         mint: {
-          50: '#F0FDF4',
-          100: '#ECFDF5',
-          200: '#D1FAE5',
-          300: '#A7F3D0',
+          50: 'rgb(var(--mint-50) / <alpha-value>)',
+          100: 'rgb(var(--mint-100) / <alpha-value>)',
+          200: 'rgb(var(--mint-200) / <alpha-value>)',
+          300: 'rgb(var(--mint-300) / <alpha-value>)',
         },
       },
       fontFamily: {

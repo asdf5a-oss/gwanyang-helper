@@ -80,10 +80,10 @@ function DdayBadge({ endDate }: { endDate: string }) {
     info.tone === 'urgent'
       ? 'bg-rose-600 text-white'
       : info.tone === 'soon'
-        ? 'bg-ginkgo-400 text-forest-900'
+        ? 'bg-ginkgo-400 text-tone-900'
         : info.tone === 'closed'
           ? 'bg-slate-200 text-slate-500'
-          : 'bg-mint-200 text-forest-600'
+          : 'bg-mint-200 text-tone-600'
   return (
     <span className={classNames('rounded-full px-2.5 py-1 text-[11px] font-bold leading-none', tone)}>
       {info.label}
@@ -107,7 +107,7 @@ function AttachmentChip({ attachment }: { attachment: Attachment }) {
       rel="noreferrer"
       download={isLink ? undefined : attachment.name}
       title={isLink ? attachment.url : `${attachment.name} ${fileSummary(attachment)}`}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-medium text-forest-700 ring-1 ring-slate-200/80 transition hover:bg-forest-50 hover:text-forest-700 hover:ring-forest-200"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-medium text-tone-700 ring-1 ring-slate-200/80 transition hover:bg-tone-50 hover:text-tone-700 hover:ring-tone-200"
     >
       {content}
     </a>
@@ -130,7 +130,7 @@ function ClassPicker({
   return (
     <div className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-bold text-forest-900">내 학년 · 반</p>
+        <p className="text-[13px] font-bold text-tone-900">내 학년 · 반</p>
         <span className="text-[11px] text-slate-400">
           {timetable ? 'NEIS 시간표 자동 연동' : '시간표 확인 중…'}
         </span>
@@ -207,7 +207,7 @@ function StudentClassCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-[13.5px] font-bold text-forest-900">{student.name}</p>
+            <p className="text-[13.5px] font-bold text-tone-900">{student.name}</p>
             <Badge tone="brand">
               {student.grade}학년 {student.classNo}반 전용
             </Badge>
@@ -333,7 +333,7 @@ function ClassTimetable({
     <div className="rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[13px] font-bold text-forest-900">
+          <p className="text-[13px] font-bold text-tone-900">
             {myClass.grade}학년 {myClass.classNo}반 시간표
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -344,14 +344,14 @@ function ClassTimetable({
           <button
             onClick={() => onWeekIndex(Math.max(0, weekIndex - 1))}
             disabled={weekIndex <= 0}
-            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50 disabled:opacity-40"
+            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-tone-700 ring-1 ring-slate-200 transition hover:bg-tone-50 disabled:opacity-40"
           >
             이전 주
           </button>
           <button
             onClick={() => onWeekIndex(Math.min(timetable.weeks.length - 1, weekIndex + 1))}
             disabled={weekIndex >= timetable.weeks.length - 1}
-            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50 disabled:opacity-40"
+            className="rounded-lg px-2 py-1.5 text-[12px] font-semibold text-tone-700 ring-1 ring-slate-200 transition hover:bg-tone-50 disabled:opacity-40"
           >
             다음 주
           </button>
@@ -359,7 +359,7 @@ function ClassTimetable({
       </div>
 
       {todayInWeek && todayIndex >= 0 && (
-        <div className="mt-2.5 rounded-xl bg-mint-100 px-3 py-2 text-[11.5px] leading-relaxed text-forest-800">
+        <div className="mt-2.5 rounded-xl bg-mint-100 px-3 py-2 text-[11.5px] leading-relaxed text-tone-800">
           <span className="font-bold">오늘 {weekdayLabel(today)}</span>{' '}
           {(() => {
             const todayPeriods = (rows[todayIndex] ?? [])
@@ -381,7 +381,7 @@ function ClassTimetable({
                   key={day}
                   className={classNames(
                     'pb-1.5 text-center text-[10.5px] font-semibold',
-                    day === today ? 'text-forest-700' : 'text-slate-400',
+                    day === today ? 'text-tone-700' : 'text-slate-400',
                   )}
                 >
                   {weekdayLabel(day)}
@@ -405,8 +405,8 @@ function ClassTimetable({
                         <div
                           className={classNames(
                             'min-h-[46px] rounded-lg px-1 py-1.5 text-center leading-tight transition',
-                            subject ? 'bg-slate-50 text-forest-900' : 'bg-white text-slate-300',
-                            isToday && 'bg-mint-100 ring-1 ring-forest-200',
+                            subject ? 'bg-slate-50 text-tone-900' : 'bg-white text-slate-300',
+                            isToday && 'bg-mint-100 ring-1 ring-tone-200',
                           )}
                         >
                           <span
@@ -501,11 +501,11 @@ function NotifyPanel({
   return (
     <section className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100">
       <div className="flex items-start gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint-100 text-forest-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint-100 text-tone-600">
           <IconBell width={18} height={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-bold text-forest-900">🔔 수행평가 D-Day 알림</p>
+          <p className="text-[13.5px] font-bold text-tone-900">🔔 수행평가 D-Day 알림</p>
           <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{permissionText}</p>
         </div>
         <div className="shrink-0">
@@ -542,15 +542,15 @@ function NotifyPanel({
               className={classNames(
                 'rounded-xl border px-2 py-2 text-center transition',
                 active
-                  ? 'border-forest-300 bg-mint-100 text-forest-800'
-                  : 'border-slate-200 bg-white text-slate-500 hover:border-forest-200',
+                  ? 'border-tone-300 bg-mint-100 text-tone-800'
+                  : 'border-slate-200 bg-white text-slate-500 hover:border-tone-200',
               )}
             >
               <span className="flex items-center justify-center gap-1 text-[12px] font-bold">
                 <span
                   className={classNames(
                     'flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border',
-                    active ? 'border-forest-500 bg-forest-500 text-white' : 'border-slate-300',
+                    active ? 'border-tone-500 bg-tone-500 text-white' : 'border-slate-300',
                   )}
                 >
                   {active && <IconCheck width={10} height={10} strokeWidth={8} />}
@@ -565,7 +565,7 @@ function NotifyPanel({
 
       <p className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-[10.5px] leading-relaxed text-slate-500">
         앱을 완전히 꺼 두면 알림이 오지 않을 수 있어요. 그럴 땐 카드의{' '}
-        <b className="text-forest-700">📅 폰 캘린더 알림 추가</b>를 눌러 아이폰·안드로이드 기본
+        <b className="text-tone-700">📅 폰 캘린더 알림 추가</b>를 눌러 아이폰·안드로이드 기본
         캘린더에 넣어 두면 확실하게 울려요.
       </p>
     </section>
@@ -602,7 +602,7 @@ function AssessmentCard({
   return (
     <article
       className={classNames(
-        'group rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-forest-200',
+        'group rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 transition hover:ring-tone-200',
         closed && 'opacity-[0.72]',
       )}
     >
@@ -614,7 +614,7 @@ function AssessmentCard({
         </span>
       </div>
 
-      <h3 className="mt-2.5 text-[15px] font-bold leading-snug text-forest-900">{item.title}</h3>
+      <h3 className="mt-2.5 text-[15px] font-bold leading-snug text-tone-900">{item.title}</h3>
 
       <p
         className={classNames(
@@ -627,7 +627,7 @@ function AssessmentCard({
       {item.content.length > 110 && (
         <button
           onClick={() => setOpen((prev) => !prev)}
-          className="mt-1 text-[11.5px] font-semibold text-forest-600 hover:underline"
+          className="mt-1 text-[11.5px] font-semibold text-tone-600 hover:underline"
         >
           {open ? '접기' : '자세히 보기'}
         </button>
@@ -646,7 +646,7 @@ function AssessmentCard({
           className={classNames(
             'mt-2.5 inline-flex items-start gap-1.5 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold leading-relaxed',
             hint.tone === 'match'
-              ? 'bg-mint-100 text-forest-800'
+              ? 'bg-mint-100 text-tone-800'
               : hint.tone === 'none'
                 ? 'bg-slate-50 text-slate-500'
                 : 'bg-ginkgo-50 text-ginkgo-700',
@@ -939,12 +939,12 @@ function AssessmentFormModal({
               {form.attachments.map((attachment, index) => (
                 <li
                   key={`${attachment.name}-${index}`}
-                  className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px] text-forest-800"
+                  className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px] text-tone-800"
                 >
                   {attachment.kind === 'link' ? (
-                    <IconLink width={14} height={14} className="shrink-0 text-forest-500" />
+                    <IconLink width={14} height={14} className="shrink-0 text-tone-500" />
                   ) : (
-                    <IconPaperclip width={14} height={14} className="shrink-0 text-forest-500" />
+                    <IconPaperclip width={14} height={14} className="shrink-0 text-tone-500" />
                   )}
                   <span className="min-w-0 flex-1 truncate">{attachment.name}</span>
                   <span className="text-[10px] text-slate-400">{fileSummary(attachment)}</span>
@@ -985,7 +985,7 @@ function AssessmentFormModal({
             <div className="mt-2 flex items-center gap-2">
               <label
                 className={classNames(
-                  'inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-forest-700 ring-1 ring-slate-200 transition hover:bg-forest-50',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-tone-700 ring-1 ring-slate-200 transition hover:bg-tone-50',
                   uploading && 'pointer-events-none opacity-60',
                 )}
               >
@@ -1306,13 +1306,13 @@ export default function AssessmentsPage() {
           {role === null && (
             <button
               onClick={openLogin}
-              className="flex w-full items-center gap-2.5 rounded-2xl border border-dashed border-forest-200 bg-mint-100/50 px-3.5 py-3 text-left transition hover:bg-mint-100"
+              className="flex w-full items-center gap-2.5 rounded-2xl border border-dashed border-tone-200 bg-mint-100/50 px-3.5 py-3 text-left transition hover:bg-mint-100"
             >
               <span className="text-lg">🎒</span>
-              <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-forest-800">
+              <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-tone-800">
                 학생으로 로그인하면 <b>우리 반 시간표</b>와 <b>우리 학년 수행평가</b>만 보여요.
               </span>
-              <span className="shrink-0 text-[11.5px] font-bold text-forest-600">로그인 →</span>
+              <span className="shrink-0 text-[11.5px] font-bold text-tone-600">로그인 →</span>
             </button>
           )}
           <ClassPicker timetable={timetable} myClass={myClass} onChange={updateMyClass} />
@@ -1374,7 +1374,7 @@ export default function AssessmentsPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="제목·내용·과목으로 검색"
-            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-9 text-[13px] text-forest-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-200"
+            className="h-10 w-full rounded-xl bg-slate-50 pl-9 pr-9 text-[13px] text-tone-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-200"
           />
           {query && (
             <button
@@ -1454,7 +1454,7 @@ export default function AssessmentsPage() {
             <div className="pt-2">
               <button
                 onClick={() => setShowClosed((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-xl px-1 py-2 text-[12.5px] font-semibold text-slate-500 hover:text-forest-800"
+                className="flex w-full items-center justify-between rounded-xl px-1 py-2 text-[12.5px] font-semibold text-slate-500 hover:text-tone-800"
               >
                 <span>지난 수행평가 {closed.length}건</span>
                 <span className="text-[11px]">{showClosed ? '접기' : '펼치기'}</span>

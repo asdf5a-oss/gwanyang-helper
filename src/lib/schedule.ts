@@ -112,7 +112,7 @@ export interface CategoryStyle {
 }
 
 const CATEGORY_STYLES: Record<ScheduleCategory, CategoryStyle> = {
-  vacation: { emoji: '🏖️', label: '방학', badge: 'bg-mint-100 text-forest-700' },
+  vacation: { emoji: '🏖️', label: '방학', badge: 'bg-mint-100 text-tone-700' },
   ceremony: { emoji: '🎓', label: '행사', badge: 'bg-ginkgo-100 text-ginkgo-700' },
   holiday: { emoji: '🌙', label: '휴일', badge: 'bg-slate-100 text-slate-600' },
   exam: { emoji: '📝', label: '시험', badge: 'bg-rose-100 text-rose-700' },
